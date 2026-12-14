@@ -43,7 +43,9 @@ From here on an incompatible public API change requires a new major version.
   value's caption in the corner and a sortable, filterable button per column field (compact names a
   lone one "Column Labels" / "Sütun Etiketleri"), and the row fields named on the last head row
   beside the innermost column values instead of on a blank row of their own. The default,
-  `"classic"`, keeps the column fields down the corner.
+  `"classic"`, keeps the column fields down the corner. With several values each total column is
+  named for its value down to the last head row, as Excel names them ("2024 Total Tutar",
+  "Total Tutar"), rather than one total header over the value captions.
 - `PivotForge.AspNetCore`: `appearance: "excel"` (`appearance="Excel"`,
   `Appearance(PivotGridAppearance)`) dresses the grid in Excel's default PivotTable style,
   PivotStyleLight16: a light blue head and grand total row closed by a blue rule, a blue rule over

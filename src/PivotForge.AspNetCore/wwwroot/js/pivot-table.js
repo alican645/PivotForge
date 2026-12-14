@@ -1663,6 +1663,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     // the row field names beside the value captions, which it already is.
     const excelHeaders = settings.headerLayout === "excel" && columnFields.length > 0;
     const headerDepth = columnDepth + measureDepth;
+    // Several values under Excel's head: each total column is named for its
+    // value and reaches down to the last head row.
+    const splitsTotals = excelHeaders && measureDepth > 0;
     const namesColumnFields = !excelHeaders && columnFields.length > 0 && (
       typeof settings.onFilterRequested === "function" ||
       typeof settings.onSortRequested === "function");
@@ -1758,6 +1761,20 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       }
 
       for (const group of groups) {
+        if (group.subtotal && splitsTotals && !group.collapsed) {
+          // Excel names a total column per value, down to the last head
+          // row: "2024 Total Sum of Amount", rather than one "2024 Total"
+          // over the value captions.
+          const path = columnPlan[group.start]?.columnHeader ?? [];
+          const prefix = `${this.displayValue(group.value, settings)} ${settings.totalText}`;
+          this.drawnValues(offset + group.start, values).forEach((value, valueIndex) => {
+            row.appendChild(this.createSplitTotalHeader(
+              `${prefix} ${value.label}`, value, level, headerDepth - level,
+              this.columnStart(rowDepth, offset + group.start) + valueIndex, path, "T", settings));
+          });
+          continue;
+        }
+
         if (group.subtotal) {
           // Its own label down to the value headers: the levels below
           // belong to the columns it totals, not to it. A collapsed group
@@ -1830,7 +1847,13 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         row.appendChild(after);
       }
 
-      if (level === 0 && totalValues.length > 0) {
+      if (level === 0 && totalValues.length > 0 && splitsTotals) {
+        totalValues.forEach((value, valueIndex) => {
+          row.appendChild(this.createSplitTotalHeader(
+            `${settings.totalText} ${value.label}`, value, 0, headerDepth,
+            this.totalStart(rowDepth) + valueIndex, [], "GT", settings));
+        });
+      } else if (level === 0 && totalValues.length > 0) {
         const grandTotalLabel = this.grandTotalText(settings);
         const total = this.createCell("th", grandTotalLabel, "pivot-table__measure-header");
         total.colSpan = totalValues.length;
@@ -1875,6 +1898,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         const entry = columnPlan[index];
         const position = offset + index;
         const isSubtotal = entry?.type === "subtotal";
+        if (splitsTotals && isSubtotal && !entry.collapsed) {
+          continue;
+        }
 
         this.drawnValues(position, values).forEach((value, valueIndex) => {
           const cell = this.createCell(
@@ -1904,7 +1930,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         measureRow.appendChild(after);
       }
 
-      totalValues.forEach((value, valueIndex) => {
+      (splitsTotals ? [] : totalValues).forEach((value, valueIndex) => {
         const totalCell = this.createCell("th", value.label, "pivot-table__value-header pivot-table__total-value-header");
         totalCell.dataset.stickyRow = String(columnDepth);
         totalCell.dataset.columnIndex = String(this.totalStart(rowDepth) + valueIndex);
@@ -1933,6 +1959,27 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     }
 
     return thead;
+  }
+
+  // One total column of Excel's head, named for its value ("2024 Total Sum
+  // of Amount"), from its level down to the last head row.
+  createSplitTotalHeader(label, value, level, rowSpan, columnIndex, columnPath, columnType, settings) {
+    const cell = this.createCell("th", label, columnType === "GT"
+      ? "pivot-table__measure-header pivot-table__total-value-header"
+      : "pivot-table__column-header pivot-table__column-subtotal-header");
+    cell.rowSpan = rowSpan;
+    cell.dataset.stickyRow = String(level);
+    cell.dataset.columnIndex = String(columnIndex);
+    cell.dataset.columnStart = String(columnIndex);
+    cell.dataset.valueKey = value.key;
+    cell.dataset.columnPath = JSON.stringify(columnPath);
+    cell.dataset.columnType = columnType;
+    this.decorateSortableHeader(cell, label, {
+      mode: "RowTotalValue",
+      valueKey: value.key,
+      ...(columnPath.length > 0 ? { columnPath } : {})
+    }, settings);
+    return cell;
   }
 
   // Excel's top head row: the value's caption in the corner ("Sum of Amount"),

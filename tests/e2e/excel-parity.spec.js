@@ -302,3 +302,19 @@ test("an export of a grid in the package's own look carries no appearance fills"
   expect(model.rows.flatMap(row => row.cells).every(cell => cell.fillColor === null)).toBe(true);
   expect(page.errors).toEqual([]);
 });
+
+test("with several values Excel's head names each total column for its value, down to the last head row", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "compact", headerLayout: "excel" } }, [
+    ...FIELDS,
+    { dataField: "Quantity", caption: "Miktar", area: "data", aggregation: "sum" }
+  ]);
+  const rows = await headRows(page);
+  const lastRow = rows.length - 1;
+
+  const totals = rows[1].filter(cell => /^Total /.test(cell.text));
+  expect(totals.map(cell => cell.text)).toEqual(["Total Tutar", "Total Miktar"]);
+  totals.forEach(cell => expect(cell.rowSpan).toBe(lastRow));
+  // The last head row holds the value captions of the year columns only.
+  expect(rows[lastRow].some(cell => /Total/.test(cell.text))).toBe(false);
+  expect(page.errors).toEqual([]);
+});
