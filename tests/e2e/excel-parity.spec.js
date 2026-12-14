@@ -131,3 +131,28 @@ test("the outline form keeps each group on a row of its own above its children",
   expect(await labelOf(first.locator("th").nth(1))).toBe("");
   expect(page.errors).toEqual([]);
 });
+
+test("the toggle is Excel's box, a minus while open and a plus once folded, and adds no text to the cell", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "compact" } });
+  const toggle = page.locator(scratch(".pivot-table__toggle")).first();
+  await expect(toggle).toHaveText("");
+
+  const shape = () => toggle.evaluate(button => ({
+    width: button.getBoundingClientRect().width,
+    height: button.getBoundingClientRect().height,
+    border: getComputedStyle(button).borderTopStyle,
+    minus: getComputedStyle(button, "::before").content,
+    upright: getComputedStyle(button, "::after").content
+  }));
+
+  const open = await shape();
+  expect(open.width).toBe(open.height);
+  expect(open.border).toBe("solid");
+  expect(open.minus).toBe('""');
+  expect(open.upright).toBe("none");
+
+  await toggle.click();
+  const folded = await shape();
+  expect(folded.upright).toBe('""');
+  expect(page.errors).toEqual([]);
+});

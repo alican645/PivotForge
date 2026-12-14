@@ -37,6 +37,10 @@ change will require a new major version.
 - `PivotForge.AspNetCore`: a total above its rows carries the group's name alone ("North", not
   "North Total"), as Excel's compact and outline forms draw it; only a total closing its group is
   named as one. The tree layout already did this.
+- `PivotForge.AspNetCore`: a group's toggle is Excel's box — a small square with a minus while the
+  group is open and a plus once it is folded — drawn by the stylesheet, so the cell's text no longer
+  carries a ▾/▸ glyph. `--pt-toggle-size`, `--pt-toggle-border`, `--pt-toggle-bg` and
+  `--pt-toggle-color` restyle it.
 
 ## [0.14.0-preview.1] — 2026-11-20
 

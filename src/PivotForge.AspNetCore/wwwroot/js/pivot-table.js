@@ -4002,7 +4002,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     return row;
   }
 
-  // The glyph is the whole button, so without a name a screen reader announces
+  // The box is the whole button, so without a name a screen reader announces
   // nothing but "button", and without aria-expanded there is no way to tell a
   // collapsed group from an expanded one.
   createSubtotalToggle(key, label, axis = "row") {
@@ -4017,7 +4017,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     } else {
       toggle.dataset.subtotalKey = key;
     }
-    toggle.textContent = collapsed ? "▸" : "▾";
+    // Excel's box with a minus or a plus in it, drawn by the stylesheet: a
+    // glyph would land in the cell's text, and so in a copy or an export.
+    toggle.textContent = "";
     toggle.setAttribute("aria-expanded", String(!collapsed));
     toggle.setAttribute("aria-label", label);
     return toggle;
