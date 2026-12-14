@@ -49,3 +49,4 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 Bilinen sınır: sanal sütunlar + Excel başlığı + çok değer — uzun toplam başlıkları sütunları
 eşitsiz genişletir, pencere ortalama genişlikle tahmin ettiğinden tek kaydırma olayı sona
 ulaşmayabilir; sonraki kaydırma olayları düzeltir.
+- [x] 18. Excel görünümünde kompakt girinti: çocuk etiketi ebeveyn etiketinin altında başlar.

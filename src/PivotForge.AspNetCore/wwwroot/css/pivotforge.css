@@ -4252,3 +4252,12 @@ select {
 .pivot-table__table.is-excel-style thead tr.pivot-table__page-field-gap th {
   box-shadow: none;
 }
+
+/* Excel's compact form indents a level by the width of the box before it, so
+   a child's label starts under its parent's label: 18px a level becomes the
+   toggle's 11px and its 4px gap. Not the tree, whose guides are laid out on
+   the 18px step. */
+.pivot-table__table.is-excel-style.is-compact:not(.is-tree) .pivot-table__row-header.is-compact,
+.pivot-table__table.is-excel-style.is-compact:not(.is-tree) .pivot-table__subtotal-header.is-compact {
+  padding-inline-start: calc(var(--pt-cell-padding-inline) + var(--pivot-indent, 0px) * 15 / 18) !important;
+}

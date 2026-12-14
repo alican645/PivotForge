@@ -57,7 +57,8 @@ From here on an incompatible public API change requires a new major version.
   every group total of the outermost row field, the grand total column in regular weight, labels aligned to the start, and a
   sort arrow only once a field is sorted. Its colours are `--pt-xl-head-bg`, `--pt-xl-rule`,
   `--pt-xl-text` and `--pt-xl-grid`. Under it an empty cell is blank and an item with no value is
-  "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them. A selected cell keeps
+  "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them. In the compact form a
+  level is indented by the toggle's width, so a child's label starts under its parent's. A selected cell keeps
   its fill inside Excel's green frame, a selected row header lights its row in the sheet's range
   grey, and a copied cell gets a dashed frame. An Excel export of such a grid wears the same
   colours: the head and the grand total row in light blue, group totals on white.

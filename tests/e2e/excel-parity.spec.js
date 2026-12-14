@@ -371,3 +371,21 @@ test("double-clicking a group's label folds and opens it, as Excel does", async 
   expect(await page.locator(scratch("tbody tr")).count()).toBe(before);
   expect(page.errors).toEqual([]);
 });
+
+test("in Excel's compact form a child's label starts under its parent's label", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "compact", appearance: "excel" } });
+  const starts = await page.evaluate(() => {
+    const textStart = cell => {
+      const range = document.createRange();
+      const text = [...cell.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      range.selectNodeContents(text);
+      return range.getBoundingClientRect().left;
+    };
+    return {
+      parent: textStart(document.querySelector("#scratchPivot .pivot-table__subtotal-header")),
+      child: textStart(document.querySelector("#scratchPivot .pivot-table__row-header.is-compact"))
+    };
+  });
+  expect(Math.abs(starts.child - starts.parent)).toBeLessThan(2);
+  expect(page.errors).toEqual([]);
+});
