@@ -1197,7 +1197,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       numberFormat: typeof selection?.value === "number" ? this.getExcelNumberFormat(valueDefinition) : null,
       role: this.getExcelCellRole(cell, row),
       highlight: this.getExcelCellHighlight(cell),
-      fillColor: this.getExcelCellFillColor(cell),
+      fillColor: this.getExcelCellFillColor(cell, row),
       source: this.getExportCellSource(cell, row, selection)
     };
   }
@@ -1223,9 +1223,13 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
   // The heatmap shade, mixed the way the stylesheet mixes it but over white:
   // the sheet has no panel colour. A conditional highlight wins, as on screen,
   // and the exporter applies that rule too.
-  getExcelCellFillColor(cell) {
-    if (!cell.classList.contains("is-heat") || this.getExcelCellHighlight(cell) !== "None") {
+  getExcelCellFillColor(cell, row = cell?.parentElement) {
+    if (this.getExcelCellHighlight(cell) !== "None") {
       return null;
+    }
+
+    if (!cell.classList.contains("is-heat")) {
+      return this.getExcelAppearanceFill(cell, row);
     }
 
     const level = Number.parseFloat(cell.style?.getPropertyValue?.("--pt-heat"));
@@ -1233,7 +1237,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     const heat = parseHexColor(style?.getPropertyValue("--pt-heat-color")) ?? parseHexColor(HEATMAP_COLOR);
 
     if (!Number.isFinite(level)) {
-      return null;
+      return this.getExcelAppearanceFill(cell, row);
     }
 
     const share = Math.max(0, Math.min(1, level)) * HEATMAP_STRENGTH;
@@ -1241,6 +1245,23 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       .map(channel => Math.round(channel * share + 255 * (1 - share)).toString(16).padStart(2, "0"))
       .join("")
       .toUpperCase();
+  }
+
+  // Under appearance "excel" the workbook wears the grid's colours rather than
+  // the exporter's own: the head and the grand total row in Excel's light
+  // blue, group totals on white. Read from the table, so an export of a grid
+  // in the package's own look is unchanged.
+  getExcelAppearanceFill(cell, row) {
+    if (!cell?.closest?.(".is-excel-style")) {
+      return null;
+    }
+
+    const role = this.getExcelCellRole(cell, row);
+    if (role === "Header" || row?.querySelector?.(".pivot-table__row-total-label")) {
+      return "#DDEBF7";
+    }
+
+    return role === "Subtotal" || role === "Total" ? "#FFFFFF" : null;
   }
 
   getExportCellText(cell) {

@@ -45,7 +45,8 @@ change will require a new major version.
   `--pt-xl-text` and `--pt-xl-grid`. Under it an empty cell is blank and an item with no value is
   "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them. A selected cell keeps
   its fill inside Excel's green frame, a selected row header lights its row in the sheet's range
-  grey, and a copied cell gets a dashed frame.
+  grey, and a copied cell gets a dashed frame. An Excel export of such a grid wears the same
+  colours: the head and the grand total row in light blue, group totals on white.
 - `PivotForge.AspNetCore`: `blankText` (`blank-text`, `BlankText(string)`) names an item with no
   value of its own apart from an empty cell's `emptyText`.
 - `PivotForge.AspNetCore`: `blankRows` (`blank-rows`, `BlankRows(bool)`), Excel's "Insert Blank Line

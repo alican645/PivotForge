@@ -282,3 +282,23 @@ test("blankRows inserts Excel's blank line after each item of an outer field and
 
   expect(page.errors).toEqual([]);
 });
+
+test("an export of a grid in Excel's appearance wears its colours: light blue head and grand total, white group totals", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "tabular", headerLayout: "excel", appearance: "excel" } });
+  const model = await page.evaluate(() => window.scratchWidget.renderer.getExcelExportModel({}));
+
+  const header = model.rows[0].cells[0];
+  expect(header.fillColor).toBe("#DDEBF7");
+  const grand = model.rows.at(-1).cells;
+  expect(grand.every(cell => cell.fillColor === "#DDEBF7")).toBe(true);
+  const subtotal = model.rows.find(row => row.cells.some(cell => cell.role === "Subtotal"));
+  expect(subtotal.cells.filter(cell => cell.role === "Subtotal").every(cell => cell.fillColor === "#FFFFFF")).toBe(true);
+  expect(page.errors).toEqual([]);
+});
+
+test("an export of a grid in the package's own look carries no appearance fills", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "tabular" } });
+  const model = await page.evaluate(() => window.scratchWidget.renderer.getExcelExportModel({}));
+  expect(model.rows.flatMap(row => row.cells).every(cell => cell.fillColor === null)).toBe(true);
+  expect(page.errors).toEqual([]);
+});
