@@ -20,6 +20,8 @@
         rowLabels: "Satır Etiketleri",
         columnLabels: "Sütun Etiketleri",
         blank: "(boş)",
+        allItems: "(Tümü)",
+        multipleItems: "(Birden Çok Öğe)",
         rowsHeading: "Satırlar",
         rowHeading: "Satır {0}",
         valuesHeading: "Değerler",

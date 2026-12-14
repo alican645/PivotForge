@@ -9,6 +9,9 @@ const PivotForge = root.PivotForge ??= {};
 const TEXTS = {
   rowLabels: "Row Labels",
   columnLabels: "Column Labels",
+  // What a report filter keeps: nothing filtered, or several values.
+  allItems: "(All)",
+  multipleItems: "(Multiple Items)",
   // An item with no value of its own, under appearance "excel".
   blank: "(blank)",
   rowsHeading: "Rows",
@@ -1728,6 +1731,22 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       row.appendChild(cell);
     };
 
+    // Excel's report filters: a row per filter field above the table, its
+    // name and what it keeps -- "(All)", the one value, or "(Multiple
+    // Items)" -- with the field's funnel, then a blank row.
+    const pageFields = settings.headerLayout === "excel" && Array.isArray(settings.pageFields)
+      ? settings.pageFields.filter(entry => entry?.field)
+      : [];
+    if (pageFields.length > 0) {
+      pageFields.forEach(entry => thead.appendChild(this.createPageFieldRow(entry, rowDepth, dataWidth(), settings)));
+      const gap = this.createRow("pivot-table__page-field-gap");
+      gap.setAttribute("aria-hidden", "true");
+      const blank = this.createCell("th", "", "pivot-table__page-field-gap-cell");
+      blank.colSpan = this.dataStart(rowDepth) + dataWidth();
+      gap.appendChild(blank);
+      thead.appendChild(gap);
+    }
+
     if (excelHeaders) {
       thead.appendChild(this.createFieldHeaderRow(rowDepth, values, columnFields, dataWidth(), settings));
     }
@@ -1959,6 +1978,25 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     }
 
     return thead;
+  }
+
+  // One report filter row of Excel's head: the field's name in the corner and
+  // what it keeps beside it, with the field's funnel.
+  createPageFieldRow(entry, rowDepth, width, settings) {
+    const row = this.createRow("pivot-table__page-field-row");
+    const label = entry.label ?? entry.field;
+    const name = this.createCell("th", label, "pivot-table__corner pivot-table__page-field-label");
+    name.colSpan = this.dataStart(rowDepth);
+    name.dataset.stickyColumn = "0";
+    row.appendChild(name);
+
+    const kept = entry.text ?? (entry.filtered ? settings.texts.multipleItems : settings.texts.allItems);
+    const value = this.createCell("th", kept, "pivot-table__page-field-value");
+    value.colSpan = Math.max(1, width);
+    value.dataset.field = entry.field;
+    this.decorateFilterableHeader(value, label, entry.field, settings);
+    row.appendChild(value);
+    return row;
   }
 
   // One total column of Excel's head, named for its value ("2024 Total Sum
@@ -4155,6 +4193,12 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     // belongs to the row it starts in.
     let top = 0;
     for (const row of table.tHead?.rows ?? []) {
+      // The report filter rows scroll away with the page, so they hold no
+      // place in the stuck head.
+      if (row.classList?.contains("pivot-table__page-field-row") ||
+        row.classList?.contains("pivot-table__page-field-gap")) {
+        continue;
+      }
       for (const cell of row.cells) {
         cell.style.setProperty("--sticky-top", `${top}px`);
       }

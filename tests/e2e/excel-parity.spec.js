@@ -337,3 +337,22 @@ test("Excel's style rules only the outermost field's groups", async ({ page }) =
   inner.forEach(row => expect(row.shadow).toBe("none"));
   expect(page.errors).toEqual([]);
 });
+
+test("Excel's head lists the report filters above the table: (All), the one value kept, or (Multiple Items)", async ({ page }) => {
+  const fields = [...FIELDS, { dataField: "SalesPerson", caption: "Satıcı", area: "filter" }];
+  await build(page, { allowFiltering: true, rendererOptions: { layoutMode: "tabular", headerLayout: "excel" } }, fields);
+
+  const pageRow = page.locator(scratch(".pivot-table__page-field-row"));
+  await expect(pageRow).toHaveCount(1);
+  await expect(pageRow.locator(".pivot-table__page-field-label")).toHaveText("Satıcı");
+  await expect(pageRow.locator(".pivot-table__page-field-value")).toContainText("(All)");
+  await expect(pageRow.locator(".pivot-table__filter-button")).toHaveCount(1);
+  await expect(page.locator(scratch(".pivot-table__page-field-gap"))).toHaveCount(1);
+
+  await page.evaluate(() => window.scratchWidget.setFilter("SalesPerson", ["Ece"]));
+  await expect(pageRow.locator(".pivot-table__page-field-value")).toContainText("Ece");
+
+  await page.evaluate(() => window.scratchWidget.setFilter("SalesPerson", ["Ece", "Mert"]));
+  await expect(pageRow.locator(".pivot-table__page-field-value")).toContainText("(Multiple Items)");
+  expect(page.errors).toEqual([]);
+});

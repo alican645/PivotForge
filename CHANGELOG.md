@@ -46,6 +46,11 @@ From here on an incompatible public API change requires a new major version.
   `"classic"`, keeps the column fields down the corner. With several values each total column is
   named for its value down to the last head row, as Excel names them ("2024 Total Tutar",
   "Total Tutar"), rather than one total header over the value captions.
+- `PivotForge.AspNetCore`: under `headerLayout: "excel"` the filter area's fields are listed above
+  the table as Excel's report filters: a row per field with its name and what it keeps — "(All)",
+  the one value an include filter picked, or "(Multiple Items)" ("(Tümü)", "(Birden Çok Öğe)") —
+  carrying the field's funnel, then a blank row. A renderer drawn without the widget takes them as
+  `pageFields: [{ field, label, filtered, text }]`.
 - `PivotForge.AspNetCore`: `appearance: "excel"` (`appearance="Excel"`,
   `Appearance(PivotGridAppearance)`) dresses the grid in Excel's default PivotTable style,
   PivotStyleLight16: a light blue head and grand total row closed by a blue rule, a blue rule over

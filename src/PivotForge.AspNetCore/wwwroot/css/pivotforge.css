@@ -4224,3 +4224,31 @@ select {
 .pivot-table__table.is-excel-style .pivot-table__subtotal-row:not([data-group-level="0"]) > td {
   box-shadow: none;
 }
+
+/* Excel's report filters above the table: the field's name, and what it keeps
+   in a white cell with the field's funnel; a blank row parts them from the
+   table. They scroll away with the page rather than sticking. */
+.pivot-table__page-field-row th,
+.pivot-table__page-field-gap th {
+  position: static !important;
+}
+
+.pivot-table__page-field-label {
+  font-weight: 700;
+}
+
+.pivot-table__page-field-value {
+  text-align: start !important;
+  background: var(--pt-panel) !important;
+  font-weight: 400 !important;
+}
+
+.pivot-table__page-field-gap-cell {
+  background: var(--pt-panel) !important;
+  border-inline-end-color: transparent !important;
+}
+
+.pivot-table__table.is-excel-style thead tr.pivot-table__page-field-row th,
+.pivot-table__table.is-excel-style thead tr.pivot-table__page-field-gap th {
+  box-shadow: none;
+}
