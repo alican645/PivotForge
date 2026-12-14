@@ -1504,3 +1504,23 @@ test("opening a level with unloaded groups asks for it rather than showing nothi
   // Open already, so they are drawn open once the groups arrive.
   assert.equal(renderer.collapsedRows.size, 0);
 });
+
+test("an empty cell is a dash by default and blank in Excel's appearance, as Excel leaves it", () => {
+  const renderer = new window.PivotForge.PivotTableRenderer({});
+  const texts = renderer.resolveTexts();
+  assert.equal(renderer.formatValue(null, { ...renderer.options, texts }), "-");
+  assert.equal(renderer.formatValue(null, { ...renderer.options, texts, appearance: "excel" }), "");
+  // A page's own text wins in either look, an empty one included.
+  assert.equal(renderer.formatValue(null, { ...renderer.options, texts, emptyText: "n/a", appearance: "excel" }), "n/a");
+  assert.equal(renderer.formatValue(null, { ...renderer.options, texts, emptyText: "" }), "");
+});
+
+test("an item with no value is named (blank) in Excel's appearance, and with the empty text otherwise", () => {
+  const renderer = new window.PivotForge.PivotTableRenderer({});
+  const texts = renderer.resolveTexts();
+  assert.equal(renderer.displayValue(null, { ...renderer.options, texts }), "-");
+  assert.equal(renderer.displayValue("", { ...renderer.options, texts, appearance: "excel" }), "(blank)");
+  assert.equal(renderer.displayValue(null, { ...renderer.options, texts: { ...texts, blank: "(boş)" }, appearance: "excel" }), "(boş)");
+  assert.equal(renderer.displayValue(null, { ...renderer.options, texts, blankText: "Unknown" }), "Unknown");
+  assert.equal(renderer.displayValue("Ege", { ...renderer.options, texts, appearance: "excel" }), "Ege");
+});

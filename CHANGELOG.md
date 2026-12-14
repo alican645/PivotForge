@@ -42,7 +42,10 @@ change will require a new major version.
   PivotStyleLight16: a light blue head and grand total row closed by a blue rule, a blue rule over
   every group total, the grand total column in regular weight, labels aligned to the start, and a
   sort arrow only once a field is sorted. Its colours are `--pt-xl-head-bg`, `--pt-xl-rule`,
-  `--pt-xl-text` and `--pt-xl-grid`.
+  `--pt-xl-text` and `--pt-xl-grid`. Under it an empty cell is blank and an item with no value is
+  "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them.
+- `PivotForge.AspNetCore`: `blankText` (`blank-text`, `BlankText(string)`) names an item with no
+  value of its own apart from an empty cell's `emptyText`.
 
 ### Changed
 

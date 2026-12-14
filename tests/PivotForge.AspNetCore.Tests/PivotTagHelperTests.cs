@@ -845,6 +845,7 @@ public class PivotTagHelperTests
                 MinColumnWidth = 90,
                 MaxColumnWidth = 300,
                 EmptyText = "",
+                BlankText = "(boş)",
                 TotalText = "Toplam",
                 GrandTotalText = "Genel"
             },
@@ -860,6 +861,7 @@ public class PivotTagHelperTests
         Assert.Equal(90, renderer.GetProperty("minColumnWidth").GetInt32());
         Assert.Equal(300, renderer.GetProperty("maxColumnWidth").GetInt32());
         Assert.Equal("", renderer.GetProperty("emptyText").GetString());
+        Assert.Equal("(boş)", renderer.GetProperty("blankText").GetString());
         Assert.Equal("Toplam", renderer.GetProperty("totalText").GetString());
         Assert.Equal("Genel", renderer.GetProperty("grandTotalText").GetString());
     }

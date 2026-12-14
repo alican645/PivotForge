@@ -301,6 +301,10 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("empty-text")]
     public string? EmptyText { get; set; }
 
+    /// <summary>Gets or sets what an item with no value of its own is called.</summary>
+    [HtmlAttributeName("blank-text")]
+    public string? BlankText { get; set; }
+
     /// <summary>Gets or sets the word a group's total is named with ("North Total").</summary>
     [HtmlAttributeName("total-text")]
     public string? TotalText { get; set; }
@@ -728,6 +732,11 @@ public sealed class PivotGridTagHelper : TagHelper
         if (EmptyText is { } emptyText)
         {
             builder.EmptyText(emptyText);
+        }
+
+        if (BlankText is { } blankText)
+        {
+            builder.BlankText(blankText);
         }
 
         if (AriaLabel is { } ariaLabel)

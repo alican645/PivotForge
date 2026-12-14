@@ -9,6 +9,8 @@ const PivotForge = root.PivotForge ??= {};
 const TEXTS = {
   rowLabels: "Row Labels",
   columnLabels: "Column Labels",
+  // An item with no value of its own, under appearance "excel".
+  blank: "(blank)",
   rowsHeading: "Rows",
   rowHeading: "Row {0}",
   valuesHeading: "Values",
@@ -453,7 +455,13 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
     this.container = container;
     this.options = {
-      emptyText: "-",
+      // What a cell with no value shows. Left null it is "-", or nothing at
+      // all under appearance "excel", as Excel leaves an empty cell blank.
+      emptyText: null,
+      // What a group with no value of its own is called: an empty label.
+      // Left null it is emptyText's dash, or Excel's "(blank)" (texts.blank)
+      // under appearance "excel".
+      blankText: null,
       totalText: "Total",
       // The grand total's own name, Excel's "Grand Total". Left null it is
       // "Grand Total" while totalText is the default, and totalText itself
@@ -4378,9 +4386,19 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     return empty;
   }
 
+  emptyText(settings) {
+    return settings?.emptyText ?? (settings?.appearance === "excel" ? "" : "-");
+  }
+
+  blankText(settings) {
+    return settings?.blankText ?? (settings?.appearance === "excel"
+      ? settings?.texts?.blank ?? TEXTS.blank
+      : this.emptyText(settings));
+  }
+
   displayValue(value, settings) {
     if (value === null || value === undefined || value === "") {
-      return settings.emptyText;
+      return this.blankText(settings);
     }
 
     return String(value);
@@ -4388,7 +4406,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
   formatValue(value, settings, valueDefinition = null) {
     if (value === null || value === undefined) {
-      return settings.emptyText;
+      return this.emptyText(settings);
     }
 
     if (typeof value !== "number") {

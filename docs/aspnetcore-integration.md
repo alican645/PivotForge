@@ -275,7 +275,8 @@ the renderer keeps its own default.
 | `show-borders` | `ShowBorders(bool)` | unset | `true` closes the grid with an outer frame; `false` takes the lines between body cells away and keeps the header's. Unset keeps the default lines between cells. |
 | `min-column-width` | `MinColumnWidth(int)` | `72` | Narrowest a column may be rendered or resized to, in pixels. Must be positive. |
 | `max-column-width` | `MaxColumnWidth(int)` | `420` | Widest a column may be, in pixels. Must be positive. |
-| `empty-text` | `EmptyText(string)` | `-` | Shown in a cell with no value. May be empty to render nothing. |
+| `empty-text` | `EmptyText(string)` | `-` | Shown in a cell with no value; unset it is `-`, or nothing under `appearance="Excel"`. May be empty to render nothing. |
+| `blank-text` | `BlankText(string)` | `(boş)` | What an item with no value of its own is called. Unset it is the empty text, or `(blank)` (the locale's `texts.blank`) under `appearance="Excel"`. May be empty. |
 | `total-text` | `TotalText(string)` | `Toplam` | The word a group's total is named with ("Marmara Toplam"); names the grand total too until `grand-total-text` is set. Must not be blank. |
 | `grand-total-text` | `GrandTotalText(string)` | `Genel Toplam` | Caption of the grand total row and column, Excel's "Grand Total". Must not be blank. |
 | `aria-label` | `AriaLabel(string)` | `Pivot tablosu` | Accessible name announced for the grid. Must not be blank. Give two pivots on one page two different names, or a screen reader cannot tell them apart. |

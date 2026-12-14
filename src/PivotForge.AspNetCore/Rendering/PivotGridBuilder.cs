@@ -597,6 +597,16 @@ public sealed class PivotGridBuilder : IHtmlContent
         return SetRenderer("emptyText", text);
     }
 
+    /// <summary>Sets what an item with no value of its own is called, Excel's "(blank)".</summary>
+    /// <param name="text">The label. May be empty to leave the header blank.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">The text is null.</exception>
+    public PivotGridBuilder BlankText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return SetRenderer("blankText", text);
+    }
+
     /// <summary>Sets the word a group's total is named with ("North Total").</summary>
     /// <remarks>
     /// Until <see cref="GrandTotalText"/> is set, the grand total is named with this text too.

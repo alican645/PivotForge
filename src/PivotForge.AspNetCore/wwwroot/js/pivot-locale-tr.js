@@ -19,6 +19,7 @@
       texts: {
         rowLabels: "Satır Etiketleri",
         columnLabels: "Sütun Etiketleri",
+        blank: "(boş)",
         rowsHeading: "Satırlar",
         rowHeading: "Satır {0}",
         valuesHeading: "Değerler",
