@@ -29,5 +29,5 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 - [x] 5. PivotStyleLight16 varsayılan renkleri, sütun başlıkları sola yaslı.
 - [x] 6. Boş hücre "" / boş etiket "(blank)" varsayılanları.
 - [x] 7. Excel seçim görünümü.
-- [ ] 8. "Her öğeden sonra boş satır" seçeneği.
+- [x] 8. "Her öğeden sonra boş satır" seçeneği.
 - [ ] 9. 1.0.0 sürümü: sürüm numaraları, CHANGELOG, README, public-api.

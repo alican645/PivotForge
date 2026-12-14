@@ -568,6 +568,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // rule over every group total, labels aligned to the start like a
       // spreadsheet's text. Null keeps the package's own look.
       appearance: null,
+      // Excel's "Insert Blank Line after Each Item": an empty row after every
+      // group of an outer row field, and before the grand total.
+      blankRows: false,
       // Where several values are drawn: "columns", a block of value columns
       // under every column header, or "rows", one row per value under every
       // row header (DevExtreme's dataFieldArea: "row"). One value has no
@@ -2025,6 +2028,12 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     let previousVisibleRowHeader = null;
     const mergesGroupRows = this.mergesGroupRows(settings);
     let pendingOpens = [];
+    // Excel's "Insert Blank Line after Each Item": an empty row wherever a
+    // group of an outer row field ends, and before the grand total. Not under
+    // virtual scrolling, whose pages count the pivot's own rows.
+    const insertsBlankRows = settings.blankRows === true && !settings.virtualState && actualRowDepth > 1;
+    const blankRow = () => this.createBlankRow(this.columnCount(rowDepth, columnHeaders, values, settings));
+    let lastDrawnHeader = null;
 
     rowPlan.forEach(plannedRow => {
       if (this.isRowHidden(plannedRow.rowHeader, plannedRow.type)) {
@@ -2038,6 +2047,12 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
       const rowInfo = pendingOpens.length > 0 ? { ...plannedRow, opens: pendingOpens } : plannedRow;
       pendingOpens = [];
+
+      if (insertsBlankRows && lastDrawnHeader &&
+        this.leavesOuterGroup(lastDrawnHeader, rowInfo.rowHeader, actualRowDepth - 1)) {
+        tbody.appendChild(blankRow());
+      }
+      lastDrawnHeader = rowInfo.rowHeader;
 
       const buildRow = rowValues => this.createPivotBodyRow(
         rowInfo,
@@ -2068,6 +2083,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     });
 
     if (this.showsGrandTotalRow(values, settings)) {
+      if (insertsBlankRows && lastDrawnHeader) {
+        tbody.appendChild(blankRow());
+      }
       const buildTotal = rowValues => this.createGrandTotalRow(
         rowHeaders,
         columnHeaders,
@@ -2151,6 +2169,27 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     if (bottomHeight > 0) {
       tbody.appendChild(this.createVirtualSpacer(bottomHeight, columnCount, "bottom"));
     }
+  }
+
+  // Whether moving from one row to the next leaves a group of an outer row
+  // field -- the first `levels` fields -- which is where a blank line goes.
+  leavesOuterGroup(previous, next, levels) {
+    for (let level = 0; level < levels; level++) {
+      if (previous[level] !== next[level]) {
+        return previous.length > level;
+      }
+    }
+
+    return false;
+  }
+
+  createBlankRow(columnCount) {
+    const row = this.createRow("pivot-table__blank-row");
+    row.setAttribute("aria-hidden", "true");
+    const cell = this.createCell("td", "", "pivot-table__blank-cell");
+    cell.colSpan = columnCount;
+    row.appendChild(cell);
+    return row;
   }
 
   createVirtualSpacer(height, columnCount, position) {

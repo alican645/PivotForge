@@ -841,6 +841,7 @@ public class PivotTagHelperTests
                 ShowGrandTotal = false,
                 ContextMenu = false,
                 RepeatRowLabels = true,
+                BlankRows = true,
                 ShowBorders = false,
                 MinColumnWidth = 90,
                 MaxColumnWidth = 300,
@@ -857,6 +858,7 @@ public class PivotTagHelperTests
         Assert.False(renderer.GetProperty("showGrandTotal").GetBoolean());
         Assert.False(renderer.GetProperty("contextMenu").GetBoolean());
         Assert.True(renderer.GetProperty("repeatRowLabels").GetBoolean());
+        Assert.True(renderer.GetProperty("blankRows").GetBoolean());
         Assert.False(renderer.GetProperty("showBorders").GetBoolean());
         Assert.Equal(90, renderer.GetProperty("minColumnWidth").GetInt32());
         Assert.Equal(300, renderer.GetProperty("maxColumnWidth").GetInt32());

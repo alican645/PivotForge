@@ -560,6 +560,14 @@ public sealed class PivotGridBuilder : IHtmlContent
     public PivotGridBuilder RepeatRowLabels(bool repeat) => SetRenderer("repeatRowLabels", repeat);
 
     /// <summary>
+    /// Inserts an empty row after every group of an outer row field and before the grand total,
+    /// Excel's "Insert Blank Line after Each Item". Not drawn under virtual scrolling.
+    /// </summary>
+    /// <param name="insert">True to insert the blank rows.</param>
+    /// <returns>This builder.</returns>
+    public PivotGridBuilder BlankRows(bool insert) => SetRenderer("blankRows", insert);
+
+    /// <summary>
     /// Sets the cell lines: true closes the grid with an outer frame, false takes the lines
     /// between body cells away and keeps the header's. Left unset, the default grid lines stay.
     /// </summary>

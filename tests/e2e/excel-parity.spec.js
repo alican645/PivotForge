@@ -262,3 +262,23 @@ test("in Excel's appearance a selected cell keeps its fill and gets the green fr
   expect(look.neighbour).toBe("rgb(255, 255, 255)");
   expect(page.errors).toEqual([]);
 });
+
+test("blankRows inserts Excel's blank line after each item of an outer field and before the grand total", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "tabular", blankRows: true } });
+  const shape = await page.locator(scratch("tbody tr")).evaluateAll(rows => rows.map(row =>
+    row.classList.contains("pivot-table__blank-row") ? "blank"
+      : row.classList.contains("pivot-table__subtotal-row") ? "total"
+        : row.querySelector(".pivot-table__row-total-label") ? "grand" : "detail"));
+
+  // Every group total is followed by a blank line, the last one before the grand total.
+  shape.forEach((kind, index) => {
+    if (kind === "total") {
+      expect(shape[index + 1]).toBe("blank");
+    }
+  });
+  expect(shape.at(-1)).toBe("grand");
+  expect(shape.at(-2)).toBe("blank");
+  expect(shape.filter(kind => kind === "blank").length).toBe(shape.filter(kind => kind === "total").length);
+
+  expect(page.errors).toEqual([]);
+});

@@ -282,6 +282,10 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("repeat-row-labels")]
     public bool? RepeatRowLabels { get; set; }
 
+    /// <summary>Gets or sets whether an empty row follows every group of an outer row field.</summary>
+    [HtmlAttributeName("blank-rows")]
+    public bool? BlankRows { get; set; }
+
     /// <summary>
     /// Gets or sets the cell lines: true frames the grid, false keeps only the header's lines.
     /// Left unset, the grid keeps its default lines between cells.
@@ -712,6 +716,11 @@ public sealed class PivotGridTagHelper : TagHelper
         if (RepeatRowLabels is { } repeatRowLabels)
         {
             builder.RepeatRowLabels(repeatRowLabels);
+        }
+
+        if (BlankRows is { } blankRows)
+        {
+            builder.BlankRows(blankRows);
         }
 
         if (ShowBorders is { } showBorders)

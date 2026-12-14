@@ -48,6 +48,9 @@ change will require a new major version.
   grey, and a copied cell gets a dashed frame.
 - `PivotForge.AspNetCore`: `blankText` (`blank-text`, `BlankText(string)`) names an item with no
   value of its own apart from an empty cell's `emptyText`.
+- `PivotForge.AspNetCore`: `blankRows` (`blank-rows`, `BlankRows(bool)`), Excel's "Insert Blank Line
+  after Each Item": an empty row after every group of an outer row field and before the grand
+  total. Not drawn under virtual scrolling.
 
 ### Changed
 
