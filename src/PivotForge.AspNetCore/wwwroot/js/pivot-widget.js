@@ -2201,7 +2201,9 @@
         collapsedRows: renderer?.collapsedRows ?? new Set(),
         collapsedColumns: renderer?.collapsedColumns ?? new Set(),
         // The grid's own name for its grand total row and column.
-        grandTotalText: settings.totalText ?? "Total",
+        grandTotalText: renderer?.grandTotalText
+          ? renderer.grandTotalText(settings)
+          : settings.grandTotalText ?? settings.totalText ?? "Grand Total",
         formatPath: value => (renderer?.displayValue
           ? renderer.displayValue(value, settings)
           : value === null || value === undefined || value === "" ? "(blank)" : String(value)),

@@ -291,9 +291,13 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("empty-text")]
     public string? EmptyText { get; set; }
 
-    /// <summary>Gets or sets the caption used for total rows and columns.</summary>
+    /// <summary>Gets or sets the word a group's total is named with ("North Total").</summary>
     [HtmlAttributeName("total-text")]
     public string? TotalText { get; set; }
+
+    /// <summary>Gets or sets the caption of the grand total row and column.</summary>
+    [HtmlAttributeName("grand-total-text")]
+    public string? GrandTotalText { get; set; }
 
     /// <summary>Gets or sets the accessible name announced for the grid.</summary>
     [HtmlAttributeName("aria-label")]
@@ -772,6 +776,11 @@ public sealed class PivotGridTagHelper : TagHelper
         if (TotalText is { } totalText)
         {
             builder.TotalText(totalText);
+        }
+
+        if (GrandTotalText is { } grandTotalText)
+        {
+            builder.GrandTotalText(grandTotalText);
         }
 
         if (OnDataLoading is { } onDataLoading)

@@ -845,7 +845,8 @@ public class PivotTagHelperTests
                 MinColumnWidth = 90,
                 MaxColumnWidth = 300,
                 EmptyText = "",
-                TotalText = "Genel"
+                TotalText = "Toplam",
+                GrandTotalText = "Genel"
             },
             new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
 
@@ -859,7 +860,8 @@ public class PivotTagHelperTests
         Assert.Equal(90, renderer.GetProperty("minColumnWidth").GetInt32());
         Assert.Equal(300, renderer.GetProperty("maxColumnWidth").GetInt32());
         Assert.Equal("", renderer.GetProperty("emptyText").GetString());
-        Assert.Equal("Genel", renderer.GetProperty("totalText").GetString());
+        Assert.Equal("Toplam", renderer.GetProperty("totalText").GetString());
+        Assert.Equal("Genel", renderer.GetProperty("grandTotalText").GetString());
     }
 
     [Fact]
@@ -1117,6 +1119,7 @@ public class PivotTagHelperTests
     public void RefusesABlankTotalTextButAcceptsAnEmptyPlaceholder()
     {
         Assert.Throws<ArgumentException>(() => new PivotGridBuilder().TotalText("  "));
+        Assert.Throws<ArgumentException>(() => new PivotGridBuilder().GrandTotalText("  "));
         // An empty placeholder is meaningful: it renders nothing in an empty cell.
         new PivotGridBuilder().EmptyText("");
     }

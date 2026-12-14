@@ -1,0 +1,33 @@
+# Excel PivotTable hücre uyumu — 1.0.0 yolu
+
+Gece döngüsünün iş listesi. Her madde ayrı commit; branch `feature/excel-cell-parity`.
+Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
+
+## Excel'in referans davranışı
+
+- **Kompakt (varsayılan)**: tek satır etiketi sütunu, başlığı "Row Labels ▼" / "Satır Etiketleri".
+  Alt düzeyler girintili. Grup satırı yalnız öğe adını taşır ("Akdeniz"), ara toplam o satırda (üstte).
+- **Anahat (Outline)**: her alan kendi sütununda, grup satırı kendi satırında (toplam üstte), çocuklar
+  sonraki satırdan ve sonraki sütundan başlar.
+- **Tablo (Tabular)**: her alan kendi sütununda, ilk çocuk ebeveynle aynı satırda; ara toplam grubun
+  altında "Akdeniz Toplam" satırı. Öğe etiketi tekrarlanmaz (Repeat item labels kapalı).
+- Ara toplam etiketi "X Toplam" / "X Total"; genel toplam "Genel Toplam" / "Grand Total" (ayrı metin).
+- Sol üst köşe: değer başlığı ("Toplam Tutar" / "Sum of Amount"), yanında "Sütun Etiketleri ▼".
+- Genişlet/daralt: öğe hücresinde 9px kare kutu içinde −/+ (⊟/⊞).
+- Sütun öğe başlıkları sola yaslı; değerler sağa.
+- Boş hücre: boş (For empty cells show: ""), boş öğe etiketi "(boş)" / "(blank)".
+- PivotStyleLight16: başlık satırı #DDEBF7 zemin + kalın + alt çizgi #9BC2E6; grup satırları kalın,
+  üstünde ince #9BC2E6 çizgi; genel toplam satırı kalın, #DDEBF7 zemin, üst çizgi #9BC2E6.
+- Seçili hücre: yeşil (#217346) 2px çerçeve; aralık gri dolgu.
+
+## Liste (öncelik sırası)
+
+- [x] 1. `grandTotalText` ayrı metin; üstteki grup satırı yalnız öğe adını gösterir.
+- [ ] 2. Gerçek Tablo formu (`layoutMode: "tabular"`), mevcut davranış `"outline"` adıyla.
+- [ ] 3. ⊟/⊞ kutu toggle.
+- [ ] 4. Sol üst köşe: değer başlığı + "Sütun Etiketleri" satırı (kompakt/anahat/tablo).
+- [ ] 5. PivotStyleLight16 varsayılan renkleri, sütun başlıkları sola yaslı.
+- [ ] 6. Boş hücre "" / boş etiket "(blank)" varsayılanları.
+- [ ] 7. Excel seçim görünümü.
+- [ ] 8. "Her öğeden sonra boş satır" seçeneği.
+- [ ] 9. 1.0.0 sürümü: sürüm numaraları, CHANGELOG, README, public-api.

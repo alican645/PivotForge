@@ -584,7 +584,10 @@ public sealed class PivotGridBuilder : IHtmlContent
         return SetRenderer("emptyText", text);
     }
 
-    /// <summary>Sets the caption used for total rows and columns.</summary>
+    /// <summary>Sets the word a group's total is named with ("North Total").</summary>
+    /// <remarks>
+    /// Until <see cref="GrandTotalText"/> is set, the grand total is named with this text too.
+    /// </remarks>
     /// <param name="text">The total caption.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentException">The text is null or blank.</exception>
@@ -592,6 +595,16 @@ public sealed class PivotGridBuilder : IHtmlContent
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         return SetRenderer("totalText", text);
+    }
+
+    /// <summary>Sets the caption of the grand total row and column, Excel's "Grand Total".</summary>
+    /// <param name="text">The grand total caption.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">The text is null or blank.</exception>
+    public PivotGridBuilder GrandTotalText(string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        return SetRenderer("grandTotalText", text);
     }
 
     /// <summary>Drops rows and columns that hold no values at all.</summary>

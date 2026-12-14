@@ -14,6 +14,19 @@ change will require a new major version.
 
 ## [Unreleased]
 
+### Added
+
+- `PivotForge.AspNetCore`: `grandTotalText` (`grand-total-text`, `GrandTotalText(string)`) names the
+  grand total row and column apart from a group's total, as Excel's "Grand Total" and "North Total"
+  are. Left unset it is "Grand Total" while `totalText` is the default, and `totalText` once a page
+  names its totals, so a page written before keeps its one word. The Turkish pack says "Genel Toplam".
+
+### Changed
+
+- `PivotForge.AspNetCore`: a total above its rows carries the group's name alone ("North", not
+  "North Total"), as Excel's compact and outline forms draw it; only a total closing its group is
+  named as one. The tree layout already did this.
+
 ## [0.14.0-preview.1] — 2026-11-20
 
 A spreadsheet look: the grid is sized like Excel's, and the field designer is

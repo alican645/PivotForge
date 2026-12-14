@@ -454,6 +454,11 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     this.options = {
       emptyText: "-",
       totalText: "Total",
+      // The grand total's own name, Excel's "Grand Total". Left null it is
+      // "Grand Total" while totalText is the default, and totalText itself
+      // once a page names its totals -- a page written before the two were
+      // told apart keeps the one word it chose.
+      grandTotalText: null,
       // A grid needs a name, and a page with two pivots needs two different
       // ones — so it is declarable rather than fixed.
       ariaLabel: "Pivot table",
@@ -1748,7 +1753,8 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       }
 
       if (level === 0 && totalValues.length > 0) {
-        const total = this.createCell("th", settings.totalText, "pivot-table__measure-header");
+        const grandTotalLabel = this.grandTotalText(settings);
+        const total = this.createCell("th", grandTotalLabel, "pivot-table__measure-header");
         total.colSpan = totalValues.length;
         total.rowSpan = columnDepth;
         total.dataset.stickyRow = "0";
@@ -1757,7 +1763,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         total.dataset.columnType = "GT";
         if (measureDepth === 0 && values.length === 1 && !values[0].slot) {
           total.dataset.columnIndex = total.dataset.columnStart;
-          this.decorateSortableHeader(total, settings.totalText, {
+          this.decorateSortableHeader(total, grandTotalLabel, {
             mode: "RowTotalValue",
             valueKey: totalValues[0].key
           }, settings);
@@ -2287,7 +2293,12 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         previousRowHeader[rowLevel] === rowInfo.rowHeader[rowLevel];
 
       if (rowInfo.type === "subtotal" && rowLevel === rowInfo.level) {
-        const label = `${this.displayValue(value, settings)} ${settings.totalText}`;
+        // Excel's shape: a total above its rows is the group's own row and
+        // carries the group's name alone; only a total closing the group is
+        // named as one ("North Total").
+        const label = rowInfo.trailing
+          ? `${this.displayValue(value, settings)} ${settings.totalText}`
+          : this.displayValue(value, settings);
         // The toggle belongs to the row that opens the group; a total
         // closing it has none.
         if (!rowInfo.trailing) {
@@ -2328,11 +2339,10 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     header.classList.add("is-compact");
 
     if (rowInfo.type === "subtotal") {
-      // In a tree the row is the parent node itself, already above its
-      // children, so it is named for the group rather than as its total.
-      // A trailing total is named as one even in a tree: the group's own
-      // name is already on the header row above its children.
-      const label = settings.layoutMode === "tree" && !rowInfo.trailing
+      // A total above its rows is the group's own row, so it carries the
+      // group's name, as Excel's compact form does; a trailing total is named
+      // as one, since the group's name is already on the row above.
+      const label = !rowInfo.trailing
         ? this.displayValue(value, settings)
         : `${this.displayValue(value, settings)} ${settings.totalText}`;
       if (!rowInfo.trailing) {
@@ -3747,6 +3757,17 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     cell.style.maxWidth = value;
   }
 
+  // The grand total's name: grandTotalText, or what it falls back to (see the
+  // option's note).
+  grandTotalText(settings = this.lastSettings ?? this.options) {
+    if (settings?.grandTotalText) {
+      return settings.grandTotalText;
+    }
+
+    const total = settings?.totalText;
+    return !total || total === "Total" ? "Grand Total" : total;
+  }
+
   createGrandTotalRow(rowHeaders, columnHeaders, rowDepth, values, lookup, grandTotals, settings, columnTotals = null,
     columns = this.createColumnContext(columnHeaders, settings)) {
     const row = this.createRow();
@@ -3760,7 +3781,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     this.registerSelectionRow(row, rowSelection);
 
     for (let rowLevel = 0; rowLevel < rowDepth; rowLevel++) {
-      const label = rowLevel === 0 ? settings.totalText : "";
+      const label = rowLevel === 0 ? this.grandTotalText(settings) : "";
       const header = this.createCell("th", label, "pivot-table__row-total-label", "rowheader");
       header.dataset.stickyColumn = String(rowLevel);
       header.dataset.columnIndex = String(rowLevel);
