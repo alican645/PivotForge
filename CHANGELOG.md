@@ -14,6 +14,13 @@ change will require a new major version.
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-14
+
+The first stable release. The grid reads cell for cell like an Excel
+PivotTable: Excel's compact, outline and tabular report forms, its head, its
+⊟/⊞ toggles, its "Grand Total" and "North Total" names, and its default style.
+From here on an incompatible public API change requires a new major version.
+
 ### Breaking
 
 - `PivotForge.AspNetCore`: `layoutMode: "tabular"` (`PivotGridLayoutMode.Tabular`) is now Excel's
@@ -1095,7 +1102,8 @@ the endpoints a way to say no.
 Initial preview release of the PivotForge pivot engine and its ASP.NET Core
 integration.
 
-[Unreleased]: https://github.com/alican645/PivotForge/compare/v0.14.0-preview.1...HEAD
+[Unreleased]: https://github.com/alican645/PivotForge/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/alican645/PivotForge/compare/v0.14.0-preview.1...v1.0.0
 [0.14.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.13.0-preview.1...v0.14.0-preview.1
 [0.13.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.12.0-preview.1...v0.13.0-preview.1
 [0.12.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.11.0-preview.1...v0.12.0-preview.1

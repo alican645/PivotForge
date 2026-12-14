@@ -32,4 +32,4 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 - [x] 8. "Her öğeden sonra boş satır" seçeneği.
 - [x] 10. Excel görünümündeki tablonun dışa aktarımı aynı renkleri taşır.
 - [x] 11. README'de "Excel görünümü" bölümü; demo sayfaları Excel görünümünü gösterir.
-- [ ] 9. 1.0.0 sürümü: sürüm numaraları, CHANGELOG, README, public-api.
+- [x] 9. 1.0.0 sürümü: sürüm numaraları, CHANGELOG, README, public-api.

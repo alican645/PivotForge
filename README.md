@@ -1,8 +1,8 @@
 # PivotForge
 
 [![CI](https://github.com/alican645/PivotForge/actions/workflows/ci.yml/badge.svg)](https://github.com/alican645/PivotForge/actions/workflows/ci.yml)
-[![PivotForge.Core](https://img.shields.io/nuget/vpre/PivotForge.Core.svg?label=PivotForge.Core)](https://www.nuget.org/packages/PivotForge.Core)
-[![PivotForge.AspNetCore](https://img.shields.io/nuget/vpre/PivotForge.AspNetCore.svg?label=PivotForge.AspNetCore)](https://www.nuget.org/packages/PivotForge.AspNetCore)
+[![PivotForge.Core](https://img.shields.io/nuget/v/PivotForge.Core.svg?label=PivotForge.Core)](https://www.nuget.org/packages/PivotForge.Core)
+[![PivotForge.AspNetCore](https://img.shields.io/nuget/v/PivotForge.AspNetCore.svg?label=PivotForge.AspNetCore)](https://www.nuget.org/packages/PivotForge.AspNetCore)
 
 ![PivotForge icon](assets/brand/pivotforge-icon.png)
 
@@ -10,7 +10,7 @@ Interactive pivot tables forged for .NET.
 
 PivotForge is a dependency-light pivot engine and ASP.NET Core integration for operational reporting applications. It supports grouping, date grouping into year, quarter, month, day and weekday levels, filtering, sorting, multiple aggregations, calculated fields, show-as calculations, drill-down, paging, cancellation, Excel and CSV export, saved views, selection, conditional formatting, state persistence, and large-data workflows. The rendered grid is operable with a mouse, a touch screen or the keyboard alone, declares `role="grid"` for screen readers, formats in the reader's own culture unless a page pins one, and speaks English by default — a locale pack, chosen from the request's UI culture, switches every string it shows.
 
-> The current preview is `0.14.0-preview.1`.
+> The current release is `1.0.0`, the first stable version: from here on an incompatible public API change requires a new major version.
 
 ## Packages
 
@@ -23,11 +23,11 @@ Both packages can be consumed by .NET 8, .NET 9, and .NET 10 applications.
 
 ## Installation
 
-After the preview is published to NuGet:
+From NuGet:
 
 ```bash
-dotnet add package PivotForge.Core --version 0.14.0-preview.1
-dotnet add package PivotForge.AspNetCore --version 0.14.0-preview.1
+dotnet add package PivotForge.Core --version 1.0.0
+dotnet add package PivotForge.AspNetCore --version 1.0.0
 ```
 
 Installing `PivotForge.AspNetCore` brings `PivotForge.Core` transitively.
