@@ -43,7 +43,9 @@ change will require a new major version.
   every group total, the grand total column in regular weight, labels aligned to the start, and a
   sort arrow only once a field is sorted. Its colours are `--pt-xl-head-bg`, `--pt-xl-rule`,
   `--pt-xl-text` and `--pt-xl-grid`. Under it an empty cell is blank and an item with no value is
-  "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them.
+  "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them. A selected cell keeps
+  its fill inside Excel's green frame, a selected row header lights its row in the sheet's range
+  grey, and a copied cell gets a dashed frame.
 - `PivotForge.AspNetCore`: `blankText` (`blank-text`, `BlankText(string)`) names an item with no
   value of its own apart from an empty cell's `emptyText`.
 

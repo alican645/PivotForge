@@ -4181,3 +4181,39 @@ select {
 .pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active):focus-visible .pivot-table__sort-indicator {
   visibility: visible;
 }
+
+/* Excel's selection: the active cell keeps its fill and gets the green
+   frame; a selected row header lights its row in the sheet's range grey; a
+   copied cell gets the dashed frame Excel's copy draws. */
+.pivot-table__table.is-excel-style {
+  --pt-xl-select: #217346;
+  --pt-xl-range: #e7e7e7;
+  --pt-selection-ring: var(--pt-xl-select);
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected > th,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected > td {
+  background: var(--pt-xl-range) !important;
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > th,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > td:not(.is-cell-selected) {
+  background: var(--pt-panel) !important;
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > .pivot-table__row-total-label,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > .pivot-table__column-total,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > .pivot-table__grand-total {
+  background: var(--pt-xl-head-bg) !important;
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected > td.is-cell-selected {
+  background: var(--pt-panel) !important;
+  box-shadow: inset 0 0 0 2px var(--pt-xl-select);
+}
+
+.pivot-table__table.is-excel-style tbody td.is-cell-copied {
+  box-shadow: none;
+  outline: 1px dashed var(--pt-xl-select);
+  outline-offset: -3px;
+}

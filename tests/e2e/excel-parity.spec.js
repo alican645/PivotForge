@@ -242,3 +242,23 @@ test("appearance excel dresses the grid in Excel's default style", async ({ page
   expect(style.subtotal.shadow).toContain("rgb(155, 194, 230)");
   expect(page.errors).toEqual([]);
 });
+
+test("in Excel's appearance a selected cell keeps its fill and gets the green frame, its row untinted", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "tabular", appearance: "excel" } });
+  const cell = page.locator(scratch("tbody tr")).nth(1).locator("td").nth(1);
+  await cell.click();
+  await expect(cell).toHaveClass(/is-cell-selected/);
+
+  const look = await cell.evaluate(cell => {
+    const neighbour = cell.previousElementSibling;
+    return {
+      shadow: getComputedStyle(cell).boxShadow,
+      fill: getComputedStyle(cell).backgroundColor,
+      neighbour: getComputedStyle(neighbour).backgroundColor
+    };
+  });
+  expect(look.shadow).toContain("rgb(33, 115, 70)");
+  expect(look.fill).toBe("rgb(255, 255, 255)");
+  expect(look.neighbour).toBe("rgb(255, 255, 255)");
+  expect(page.errors).toEqual([]);
+});
