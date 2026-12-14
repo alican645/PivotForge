@@ -41,3 +41,4 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 - [-] 14. Kompakt + birden çok sütun alanı: tek "Sütun Etiketleri" düğmesi — ayrı düğmeler bırakıldı (her alan kendi süzgecini taşır).
 - [x] 15. PivotStyleLight16 alt başlık düzeyleri: yalnız 1. düzey ara toplamda mavi çizgi.
 - [x] 16. Rapor filtreleri tablonun üstünde: "Alan | (Tümü) ▼".
+- [x] 17. Grup etiketine çift tıklama grubu açar/kapatır.

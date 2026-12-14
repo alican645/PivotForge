@@ -2902,6 +2902,18 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         return;
       }
 
+      // Excel folds or opens a group when its label is double-clicked, as
+      // its box does.
+      const header = event.target.closest("th");
+      const toggle = header && table.contains(header)
+        ? header.querySelector(":scope > .pivot-table__toggle")
+        : null;
+      if (toggle) {
+        event.preventDefault();
+        toggle.click();
+        return;
+      }
+
       const target = event.target.closest('[data-selection-target="cell"]');
 
       if (!target || !table.contains(target)) {

@@ -356,3 +356,18 @@ test("Excel's head lists the report filters above the table: (All), the one valu
   await expect(pageRow.locator(".pivot-table__page-field-value")).toContainText("(Multiple Items)");
   expect(page.errors).toEqual([]);
 });
+
+test("double-clicking a group's label folds and opens it, as Excel does", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "compact" } });
+  const before = await page.locator(scratch("tbody tr")).count();
+  const header = page.locator(scratch(".pivot-table__subtotal-header")).first();
+
+  await header.dblclick({ position: { x: 60, y: 8 } });
+  await expect(page.locator(scratch(".pivot-table__toggle")).first()).toHaveAttribute("aria-expanded", "false");
+  expect(await page.locator(scratch("tbody tr")).count()).toBeLessThan(before);
+
+  await page.locator(scratch(".pivot-table__subtotal-header")).first().dblclick({ position: { x: 60, y: 8 } });
+  await expect(page.locator(scratch(".pivot-table__toggle")).first()).toHaveAttribute("aria-expanded", "true");
+  expect(await page.locator(scratch("tbody tr")).count()).toBe(before);
+  expect(page.errors).toEqual([]);
+});

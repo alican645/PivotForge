@@ -76,6 +76,8 @@ From here on an incompatible public API change requires a new major version.
   group is open and a plus once it is folded — drawn by the stylesheet, so the cell's text no longer
   carries a ▾/▸ glyph. `--pt-toggle-size`, `--pt-toggle-border`, `--pt-toggle-bg` and
   `--pt-toggle-color` restyle it.
+- `PivotForge.AspNetCore`: double-clicking a group's label folds or opens the group, as Excel does;
+  a double-click on a value still opens its details.
 
 ## [0.14.0-preview.1] — 2026-11-20
 
