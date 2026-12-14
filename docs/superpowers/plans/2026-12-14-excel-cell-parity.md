@@ -39,4 +39,4 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 - [ ] 12. Değerler satırlarda (valuesPosition "rows") + Excel başlığı: "Değerler" köşe hücresi Excel'deki yerinde.
 - [x] 13. Çok değerli sütun toplamları Excel adlarıyla: "2024 Toplam Tutar", "Toplam Toplam Tutar".
 - [ ] 14. Kompakt + birden çok sütun alanı: tek "Sütun Etiketleri" düğmesi (alan seçimli menü).
-- [ ] 15. PivotStyleLight16 alt başlık düzeyleri: yalnız 1. düzey ara toplamda mavi çizgi.
+- [x] 15. PivotStyleLight16 alt başlık düzeyleri: yalnız 1. düzey ara toplamda mavi çizgi.

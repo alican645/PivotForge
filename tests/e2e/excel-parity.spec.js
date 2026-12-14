@@ -318,3 +318,22 @@ test("with several values Excel's head names each total column for its value, do
   expect(rows[lastRow].some(cell => /Total/.test(cell.text))).toBe(false);
   expect(page.errors).toEqual([]);
 });
+
+test("Excel's style rules only the outermost field's groups", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "compact", appearance: "excel" } }, [
+    FIELDS[0], FIELDS[1],
+    { dataField: "SalesPerson", caption: "Satıcı", area: "row" },
+    FIELDS[2], FIELDS[3]
+  ]);
+  const shadows = await page.locator(scratch(".pivot-table__subtotal-row")).evaluateAll(rows => rows.map(row => ({
+    level: row.dataset.groupLevel,
+    shadow: getComputedStyle(row.querySelector("td")).boxShadow
+  })));
+  const outer = shadows.filter(row => row.level === "0");
+  const inner = shadows.filter(row => row.level === "1");
+  expect(outer.length).toBeGreaterThan(0);
+  expect(inner.length).toBeGreaterThan(0);
+  outer.forEach(row => expect(row.shadow).toContain("rgb(155, 194, 230)"));
+  inner.forEach(row => expect(row.shadow).toBe("none"));
+  expect(page.errors).toEqual([]);
+});

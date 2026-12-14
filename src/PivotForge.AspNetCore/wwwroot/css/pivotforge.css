@@ -4217,3 +4217,10 @@ select {
   outline: 1px dashed var(--pt-xl-select);
   outline-offset: -3px;
 }
+
+/* PivotStyleLight16 rules only the outermost row field's groups ("Row
+   Subheading 1"); the groups inside them are bold without a rule. */
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row:not([data-group-level="0"]) > th,
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row:not([data-group-level="0"]) > td {
+  box-shadow: none;
+}

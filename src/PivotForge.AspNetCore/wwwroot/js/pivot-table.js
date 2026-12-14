@@ -2289,6 +2289,11 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       group: "pivot-table__group-row",
       subtotal: "pivot-table__subtotal-row"
     }[rowInfo.type] ?? "pivot-table__detail-row";
+    if (rowInfo.type !== "detail") {
+      // Which row field the group belongs to: Excel's style draws only the
+      // outermost one's rule.
+      row.dataset.groupLevel = String(rowInfo.level);
+    }
     this.registerSelectionRow(row, rowSelection);
 
     if (isOneColumnLayout(settings)) {

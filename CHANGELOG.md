@@ -49,7 +49,7 @@ From here on an incompatible public API change requires a new major version.
 - `PivotForge.AspNetCore`: `appearance: "excel"` (`appearance="Excel"`,
   `Appearance(PivotGridAppearance)`) dresses the grid in Excel's default PivotTable style,
   PivotStyleLight16: a light blue head and grand total row closed by a blue rule, a blue rule over
-  every group total, the grand total column in regular weight, labels aligned to the start, and a
+  every group total of the outermost row field, the grand total column in regular weight, labels aligned to the start, and a
   sort arrow only once a field is sorted. Its colours are `--pt-xl-head-bg`, `--pt-xl-rule`,
   `--pt-xl-text` and `--pt-xl-grid`. Under it an empty cell is blank and an item with no value is
   "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them. A selected cell keeps
