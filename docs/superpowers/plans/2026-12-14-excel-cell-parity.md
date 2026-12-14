@@ -33,3 +33,10 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 - [x] 10. Excel görünümündeki tablonun dışa aktarımı aynı renkleri taşır.
 - [x] 11. README'de "Excel görünümü" bölümü; demo sayfaları Excel görünümünü gösterir.
 - [x] 9. 1.0.0 sürümü: sürüm numaraları, CHANGELOG, README, public-api.
+
+## Sonraki tur (1.0.0 sonrası cila; her biri 1.0.x/1.1 olarak)
+
+- [ ] 12. Değerler satırlarda (valuesPosition "rows") + Excel başlığı: "Değerler" köşe hücresi Excel'deki yerinde.
+- [ ] 13. Çok değerli sütun toplamları Excel adlarıyla: "2024 Toplam Tutar", "Toplam Toplam Tutar".
+- [ ] 14. Kompakt + birden çok sütun alanı: tek "Sütun Etiketleri" düğmesi (alan seçimli menü).
+- [ ] 15. PivotStyleLight16 alt başlık düzeyleri: yalnız 1. düzey ara toplamda mavi çizgi.
