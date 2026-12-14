@@ -2012,6 +2012,25 @@ select {
   font-weight: 600;
 }
 
+/* Excel's head row: the value's caption in the corner and the column field
+   buttons over the values, read as plain field labels. */
+.pivot-table__field-header {
+  position: sticky;
+  top: var(--sticky-top, 0px);
+  z-index: 5;
+  background: var(--pt-header-bg) !important;
+  text-align: start !important;
+}
+
+.pivot-table__field-header.is-sortable {
+  padding: 0 !important;
+}
+
+.pivot-table__field-header .pivot-table__sort-button {
+  width: auto;
+  justify-content: flex-start;
+}
+
 .pivot-table__column-field-filler {
   position: sticky;
   top: var(--sticky-top, 0px);

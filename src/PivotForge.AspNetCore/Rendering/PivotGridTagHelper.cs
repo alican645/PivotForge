@@ -225,6 +225,11 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("value-bars")]
     public PivotValueBarsMode ValueBars { get; set; }
 
+    /// <summary>Gets or sets how the head names the fields.</summary>
+    /// <remarks>Non-nullable for the same reason as <see cref="SelectionMode"/>.</remarks>
+    [HtmlAttributeName("header-layout")]
+    public PivotGridHeaderLayout HeaderLayout { get; set; }
+
     /// <summary>Gets or sets whether a group's subtotal row is drawn above or below its rows.</summary>
     /// <remarks>Non-nullable for the same reason as <see cref="SelectionMode"/>.</remarks>
     [HtmlAttributeName("totals-position")]
@@ -630,6 +635,11 @@ public sealed class PivotGridTagHelper : TagHelper
         if (written.Contains("value-bars"))
         {
             builder.ValueBars(ValueBars);
+        }
+
+        if (written.Contains("header-layout"))
+        {
+            builder.HeaderLayout(HeaderLayout);
         }
 
         if (written.Contains("totals-position"))

@@ -18,6 +18,7 @@
       ariaLabel: "Pivot tablosu",
       texts: {
         rowLabels: "Satır Etiketleri",
+        columnLabels: "Sütun Etiketleri",
         rowsHeading: "Satırlar",
         rowHeading: "Satır {0}",
         valuesHeading: "Değerler",

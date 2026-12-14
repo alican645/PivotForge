@@ -8,6 +8,7 @@ const PivotForge = root.PivotForge ??= {};
 // `{0}` is substituted positionally.
 const TEXTS = {
   rowLabels: "Row Labels",
+  columnLabels: "Column Labels",
   rowsHeading: "Rows",
   rowHeading: "Row {0}",
   valuesHeading: "Values",
@@ -549,6 +550,11 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // a group's name on its first child's row and its total below it.
       // "tree" is the compact column drawn as a tree.
       layoutMode: "outline",
+      // "excel" draws Excel's head: a row above the column values with the
+      // value's caption in the corner and a button per column field, and the
+      // row fields named on the last head row. "classic" names the column
+      // fields down the corner instead.
+      headerLayout: "classic",
       // Where several values are drawn: "columns", a block of value columns
       // under every column header, or "rows", one row per value under every
       // row header (DevExtreme's dataFieldArea: "row"). One value has no
@@ -1610,10 +1616,20 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     // something to do with it -- sorting or filtering -- so a table with
     // neither keeps the shape it always had.
     const columnFields = settings.columnFields ?? [];
-    const namesColumnFields = columnFields.length > 0 && (
+    // Excel's head: a row of its own above the column values, the value's
+    // caption in its corner and a button per column field over the values;
+    // the row fields are named on the last head row, beside the innermost
+    // column values. Only with a column field: without one Excel's head is
+    // the row field names beside the value captions, which it already is.
+    const excelHeaders = settings.headerLayout === "excel" && columnFields.length > 0;
+    const headerDepth = columnDepth + measureDepth;
+    const namesColumnFields = !excelHeaders && columnFields.length > 0 && (
       typeof settings.onFilterRequested === "function" ||
       typeof settings.onSortRequested === "function");
     const rowFieldRow = namesColumnFields ? this.createRow() : null;
+    const dataWidth = () => (columnWindow
+      ? this.columnStart(rowDepth, offset + columnPlan.length) - this.columnStart(rowDepth, offset)
+      : this.columnLayout.width) + spacerCount + totalValues.length;
 
     const appendRowFieldHeaders = row => {
       for (let rowLevel = 0; rowLevel < rowDepth; rowLevel++) {
@@ -1629,7 +1645,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
             ? settings.texts.rowLabels
             : label;
         const corner = this.createCell("th", displayLabel, "pivot-table__corner");
-        corner.rowSpan = namesColumnFields ? 1 : columnDepth + measureDepth;
+        corner.rowSpan = namesColumnFields || excelHeaders ? 1 : columnDepth + measureDepth;
         corner.dataset.stickyColumn = String(rowLevel);
         corner.dataset.columnIndex = String(rowLevel);
         const rowField = settings.rowFields[rowLevel] ?? null;
@@ -1645,7 +1661,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
       if (this.measureColumns > 0) {
         const corner = this.createCell("th", settings.texts.valuesHeading, "pivot-table__corner pivot-table__values-corner");
-        corner.rowSpan = namesColumnFields ? 1 : columnDepth + measureDepth;
+        corner.rowSpan = namesColumnFields || excelHeaders ? 1 : columnDepth + measureDepth;
         corner.dataset.stickyColumn = String(rowDepth);
         corner.dataset.columnIndex = String(rowDepth);
         row.appendChild(corner);
@@ -1669,11 +1685,28 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       row.appendChild(cell);
     };
 
+    if (excelHeaders) {
+      thead.appendChild(this.createFieldHeaderRow(rowDepth, values, columnFields, dataWidth(), settings));
+    }
+
     for (let level = 0; level < columnDepth; level++) {
       const row = this.createRow();
 
       if (namesColumnFields) {
         appendColumnFieldHeader(row, level);
+      } else if (excelHeaders) {
+        // A blank corner down to the last head row, which names the row
+        // fields beside the innermost column values.
+        if (level === 0 && headerDepth > 1) {
+          const blank = this.createCell("th", "", "pivot-table__corner pivot-table__corner-blank");
+          blank.colSpan = this.dataStart(rowDepth);
+          blank.rowSpan = headerDepth - 1;
+          blank.dataset.stickyColumn = "0";
+          row.appendChild(blank);
+        }
+        if (level === headerDepth - 1) {
+          appendRowFieldHeaders(row);
+        }
       } else if (level === 0) {
         appendRowFieldHeaders(row);
       }
@@ -1782,7 +1815,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     if (measureDepth > 0) {
       const measureRow = this.createRow();
 
-      if (namesColumnFields) {
+      if (excelHeaders) {
+        appendRowFieldHeaders(measureRow);
+      } else if (namesColumnFields) {
         // The corner block keeps its width on every head row, or the value
         // headers below would slide left out from under their columns.
         const filler = this.createCell("th", "", "pivot-table__corner");
@@ -1852,14 +1887,49 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // the row names an axis, not a coordinate, so there is nothing to line up
       // with underneath.
       const filler = this.createCell("th", "", "pivot-table__column-field-filler");
-      filler.colSpan = (columnWindow
-        ? this.columnStart(rowDepth, offset + columnPlan.length) - this.columnStart(rowDepth, offset)
-        : this.columnLayout.width) + spacerCount + totalValues.length;
+      filler.colSpan = dataWidth();
       rowFieldRow.appendChild(filler);
       thead.appendChild(rowFieldRow);
     }
 
     return thead;
+  }
+
+  // Excel's top head row: the value's caption in the corner ("Sum of Amount"),
+  // blank with several values, and a button per column field over the
+  // values, the last stretched to the table's end. Compact names a lone
+  // column field "Column Labels", as Excel does.
+  createFieldHeaderRow(rowDepth, values, columnFields, width, settings) {
+    const row = this.createRow();
+    row.classList?.add("pivot-table__field-row");
+    const captionText = values.length === 1 && !values[0].slot ? values[0].label ?? values[0].key ?? "" : "";
+    const caption = this.createCell("th", captionText, "pivot-table__corner pivot-table__data-caption");
+    caption.colSpan = this.dataStart(rowDepth);
+    caption.dataset.stickyColumn = "0";
+    row.appendChild(caption);
+
+    if (width < columnFields.length) {
+      const joined = columnFields.map((field, level) => settings.columnFieldLabels?.[level] ?? field).join(" / ");
+      const cell = this.createCell("th", joined, "pivot-table__column-field pivot-table__field-header");
+      cell.colSpan = Math.max(1, width);
+      row.appendChild(cell);
+      return row;
+    }
+
+    const compactLabel = isOneColumnLayout(settings) && columnFields.length === 1;
+    columnFields.forEach((field, level) => {
+      const label = compactLabel
+        ? settings.texts.columnLabels
+        : settings.columnFieldLabels?.[level] ?? field;
+      const cell = this.createCell("th", label, "pivot-table__column-field pivot-table__field-header");
+      cell.colSpan = level === columnFields.length - 1 ? width - (columnFields.length - 1) : 1;
+      cell.dataset.field = field;
+      this.decorateSortableHeader(cell, label, { mode: "ColumnLabel", field }, settings);
+      this.decorateFilterableHeader(cell, label, field, settings);
+      row.appendChild(cell);
+    });
+
+    return row;
   }
 
   // One head row's cells, read off the column plan. A detail column, or a

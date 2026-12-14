@@ -31,6 +31,12 @@ change will require a new major version.
   names its totals, so a page written before keeps its one word. The Turkish pack says "Genel Toplam".
 - `PivotForge.AspNetCore`: `layoutMode: "outline"` / `PivotGridLayoutMode.Outline`, Excel's outline
   form: a column per row field, each group on a row of its own above its children.
+- `PivotForge.AspNetCore`: `headerLayout: "excel"` (`header-layout="Excel"`,
+  `HeaderLayout(PivotGridHeaderLayout)`) draws Excel's head: a row above the column values with the
+  value's caption in the corner and a sortable, filterable button per column field (compact names a
+  lone one "Column Labels" / "Sütun Etiketleri"), and the row fields named on the last head row
+  beside the innermost column values instead of on a blank row of their own. The default,
+  `"classic"`, keeps the column fields down the corner.
 
 ### Changed
 

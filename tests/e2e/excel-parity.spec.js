@@ -156,3 +156,62 @@ test("the toggle is Excel's box, a minus while open and a plus once folded, and 
   expect(folded.upright).toBe('""');
   expect(page.errors).toEqual([]);
 });
+
+const headRows = page => page.locator(scratch("thead tr")).evaluateAll(rows => rows.map(row =>
+  [...row.cells].map(cell => ({
+    text: cell.textContent.replace(/[↕▲▼]/g, "").trim(),
+    colSpan: cell.colSpan,
+    rowSpan: cell.rowSpan,
+    className: cell.className
+  }))));
+
+test("Excel's head: the value's caption in the corner, Column Labels over the values, Row Labels beside them", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "compact", headerLayout: "excel" } });
+  const rows = await headRows(page);
+
+  expect(rows).toHaveLength(2);
+  expect(rows[0][0].text).toBe("Tutar");
+  expect(rows[0][1].text).toBe("Column Labels");
+  // One button stretched over every value column and the grand total.
+  const bodyWidth = await page.locator(scratch("tbody tr")).first().evaluate(row =>
+    [...row.cells].reduce((sum, cell) => sum + cell.colSpan, 0));
+  expect(rows[0][0].colSpan + rows[0][1].colSpan).toBe(bodyWidth);
+
+  expect(rows[1][0].text).toBe("Row Labels");
+  expect(rows[1].at(-1).text).toBe("Grand Total");
+  expect(page.errors).toEqual([]);
+});
+
+test("Excel's head in the tabular form names each column field and each row field in its own cell", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "tabular", headerLayout: "excel" } }, [
+    ...FIELDS.slice(0, 3),
+    { dataField: "Quarter", caption: "Çeyrek", area: "column" },
+    FIELDS[3]
+  ]);
+  const rows = await headRows(page);
+
+  // The field row, then a row per column level; the last names the row fields.
+  expect(rows).toHaveLength(3);
+  expect(rows[0].map(cell => cell.text)).toEqual(["Tutar", "Yıl", "Çeyrek"]);
+  expect(rows[0][0].colSpan).toBe(2);
+  expect(rows[1][0].text).toBe("");
+  expect(rows[2].slice(0, 2).map(cell => cell.text)).toEqual(["Bölge", "Kategori"]);
+  expect(page.errors).toEqual([]);
+});
+
+test("a column field button in Excel's head sorts and filters its field", async ({ page }) => {
+  const requests = [];
+  page.on("request", request => {
+    if (request.method() === "POST" && request.url().includes("/pivotforge/pivot")) {
+      requests.push(request.postDataJSON());
+    }
+  });
+  await build(page, { allowSorting: true, allowFiltering: true, rendererOptions: { layoutMode: "tabular", headerLayout: "excel" } });
+
+  const yearButton = page.locator(scratch(".pivot-table__field-header"));
+  await expect(yearButton).toHaveCount(1);
+  await yearButton.locator(".pivot-table__sort-button").click();
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  await expect(yearButton.locator(".pivot-table__filter-button")).toHaveCount(1);
+  expect(page.errors).toEqual([]);
+});
