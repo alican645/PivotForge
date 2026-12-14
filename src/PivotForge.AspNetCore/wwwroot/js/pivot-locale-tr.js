@@ -14,9 +14,14 @@
     // locale legitimately owns presentation strings that live outside `texts`.
     table: {
       totalText: "Toplam",
+      grandTotalText: "Genel Toplam",
       ariaLabel: "Pivot tablosu",
       texts: {
         rowLabels: "Satır Etiketleri",
+        columnLabels: "Sütun Etiketleri",
+        blank: "(boş)",
+        allItems: "(Tümü)",
+        multipleItems: "(Birden Çok Öğe)",
         rowsHeading: "Satırlar",
         rowHeading: "Satır {0}",
         valuesHeading: "Değerler",

@@ -1579,7 +1579,27 @@
       return Boolean(this.options.allowFiltering && PivotForge.PivotFilterPicker);
     }
 
-    // Which fields are restricted right now, so the header can mark its funnel.
+    // The filter area's fields as Excel draws them above the table: each with
+    // what it keeps, the one value an include filter picked, or null for the
+    // renderer to say "(All)" or "(Multiple Items)".
+    pageFields() {
+      return this.fields
+        .filter(field => field.visible && field.area === "filter")
+        .map(field => {
+          const filter = this.filters.find(entry => entry.field === field.key) ?? null;
+          const filtered = Boolean(filter && PivotForge.PivotRequestBuilder.restricts(filter));
+          const single = filtered && (filter.operator ?? "Equals") === "Equals" &&
+            (filter.mode ?? "Include") !== "Exclude" && filter.values.length === 1;
+          return {
+            field: field.key,
+            label: field.caption,
+            filtered,
+            text: single ? this.renderer?.displayValue?.(filter.values[0], this.renderer.lastSettings ?? this.renderer.options) ?? String(filter.values[0]) : null
+          };
+        });
+    }
+
+        // Which fields are restricted right now, so the header can mark its funnel.
     // An empty value list is no restriction, so it does not count.
     filteredFields() {
       // A blank condition carries no values and still restricts, so counting
@@ -2005,6 +2025,7 @@
       // renderer supplied from outside need not have that member at all.
       this.renderer.render(result, {
         filteredFields: this.filteredFields(),
+        pageFields: this.pageFields(),
         conditionalRules: this.conditionalRules
       });
 
@@ -2201,7 +2222,9 @@
         collapsedRows: renderer?.collapsedRows ?? new Set(),
         collapsedColumns: renderer?.collapsedColumns ?? new Set(),
         // The grid's own name for its grand total row and column.
-        grandTotalText: settings.totalText ?? "Total",
+        grandTotalText: renderer?.grandTotalText
+          ? renderer.grandTotalText(settings)
+          : settings.grandTotalText ?? settings.totalText ?? "Grand Total",
         formatPath: value => (renderer?.displayValue
           ? renderer.displayValue(value, settings)
           : value === null || value === undefined || value === "" ? "(blank)" : String(value)),

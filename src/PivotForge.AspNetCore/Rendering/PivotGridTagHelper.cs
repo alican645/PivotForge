@@ -225,6 +225,16 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("value-bars")]
     public PivotValueBarsMode ValueBars { get; set; }
 
+    /// <summary>Gets or sets how the grid is dressed.</summary>
+    /// <remarks>Non-nullable for the same reason as <see cref="SelectionMode"/>.</remarks>
+    [HtmlAttributeName("appearance")]
+    public PivotGridAppearance Appearance { get; set; }
+
+    /// <summary>Gets or sets how the head names the fields.</summary>
+    /// <remarks>Non-nullable for the same reason as <see cref="SelectionMode"/>.</remarks>
+    [HtmlAttributeName("header-layout")]
+    public PivotGridHeaderLayout HeaderLayout { get; set; }
+
     /// <summary>Gets or sets whether a group's subtotal row is drawn above or below its rows.</summary>
     /// <remarks>Non-nullable for the same reason as <see cref="SelectionMode"/>.</remarks>
     [HtmlAttributeName("totals-position")]
@@ -272,6 +282,10 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("repeat-row-labels")]
     public bool? RepeatRowLabels { get; set; }
 
+    /// <summary>Gets or sets whether an empty row follows every group of an outer row field.</summary>
+    [HtmlAttributeName("blank-rows")]
+    public bool? BlankRows { get; set; }
+
     /// <summary>
     /// Gets or sets the cell lines: true frames the grid, false keeps only the header's lines.
     /// Left unset, the grid keeps its default lines between cells.
@@ -291,9 +305,17 @@ public sealed class PivotGridTagHelper : TagHelper
     [HtmlAttributeName("empty-text")]
     public string? EmptyText { get; set; }
 
-    /// <summary>Gets or sets the caption used for total rows and columns.</summary>
+    /// <summary>Gets or sets what an item with no value of its own is called.</summary>
+    [HtmlAttributeName("blank-text")]
+    public string? BlankText { get; set; }
+
+    /// <summary>Gets or sets the word a group's total is named with ("North Total").</summary>
     [HtmlAttributeName("total-text")]
     public string? TotalText { get; set; }
+
+    /// <summary>Gets or sets the caption of the grand total row and column.</summary>
+    [HtmlAttributeName("grand-total-text")]
+    public string? GrandTotalText { get; set; }
 
     /// <summary>Gets or sets the accessible name announced for the grid.</summary>
     [HtmlAttributeName("aria-label")]
@@ -628,6 +650,16 @@ public sealed class PivotGridTagHelper : TagHelper
             builder.ValueBars(ValueBars);
         }
 
+        if (written.Contains("appearance"))
+        {
+            builder.Appearance(Appearance);
+        }
+
+        if (written.Contains("header-layout"))
+        {
+            builder.HeaderLayout(HeaderLayout);
+        }
+
         if (written.Contains("totals-position"))
         {
             builder.TotalsPosition(TotalsPosition);
@@ -686,6 +718,11 @@ public sealed class PivotGridTagHelper : TagHelper
             builder.RepeatRowLabels(repeatRowLabels);
         }
 
+        if (BlankRows is { } blankRows)
+        {
+            builder.BlankRows(blankRows);
+        }
+
         if (ShowBorders is { } showBorders)
         {
             builder.ShowBorders(showBorders);
@@ -704,6 +741,11 @@ public sealed class PivotGridTagHelper : TagHelper
         if (EmptyText is { } emptyText)
         {
             builder.EmptyText(emptyText);
+        }
+
+        if (BlankText is { } blankText)
+        {
+            builder.BlankText(blankText);
         }
 
         if (AriaLabel is { } ariaLabel)
@@ -772,6 +814,11 @@ public sealed class PivotGridTagHelper : TagHelper
         if (TotalText is { } totalText)
         {
             builder.TotalText(totalText);
+        }
+
+        if (GrandTotalText is { } grandTotalText)
+        {
+            builder.GrandTotalText(grandTotalText);
         }
 
         if (OnDataLoading is { } onDataLoading)

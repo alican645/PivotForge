@@ -1,6 +1,6 @@
 # Public API Surface
 
-This document records the supported public surface for `0.6.0-preview.1`. Public .NET members also ship with XML documentation for IntelliSense. Types under an `Internal` namespace and unlisted browser implementation details are not compatibility contracts.
+This document records the supported public surface for `1.0.0`, the first stable release. Public .NET members also ship with XML documentation for IntelliSense. Types under an `Internal` namespace and unlisted browser implementation details are not compatibility contracts.
 
 ## PivotForge.Core
 
@@ -41,7 +41,7 @@ This document records the supported public surface for `0.6.0-preview.1`. Public
 
 ### Declarative rendering
 
-`PivotSelectionMode` and `PivotGridLayoutMode` describe the renderer presentation options the grid can declare. `PivotFilterTagHelper`, `PivotSortTagHelper` and `PivotConditionalRuleTagHelper` declare the state a grid starts in, alongside `PivotGridBuilder.Filter`, `RowSort` and `ConditionalRule`; `PivotConditionalOperator`, `PivotConditionalColor` and `PivotValueKey` support them. `PivotGridBuilder.On*` methods (and the matching `on-*` attributes) name page functions for the widget's events, which are also dispatched on the container as `pivotforge:*` CustomEvents.
+`PivotSelectionMode`, `PivotGridLayoutMode` (Excel's report forms: `Tabular`, `Outline`, `Compact`, and `Tree`), `PivotGridHeaderLayout`, `PivotGridAppearance`, `PivotTotalsPosition` and `PivotValuesPosition` describe the renderer presentation options the grid can declare. `PivotFilterTagHelper`, `PivotSortTagHelper` and `PivotConditionalRuleTagHelper` declare the state a grid starts in, alongside `PivotGridBuilder.Filter`, `RowSort` and `ConditionalRule`; `PivotConditionalOperator`, `PivotConditionalColor` and `PivotValueKey` support them. `PivotGridBuilder.On*` methods (and the matching `on-*` attributes) name page functions for the widget's events, which are also dispatched on the container as `pivotforge:*` CustomEvents.
 
 - `PivotForge.AspNetCore.Rendering.PivotForgeHtmlHelperExtensions`: exposes `Html.PivotForge()` on `IHtmlHelper`.
 - `PivotForge.AspNetCore.Rendering.PivotForgeFactory`: creates component builders; `PivotGrid()` returns a `PivotGridBuilder`.

@@ -8,6 +8,12 @@ const PivotForge = root.PivotForge ??= {};
 // `{0}` is substituted positionally.
 const TEXTS = {
   rowLabels: "Row Labels",
+  columnLabels: "Column Labels",
+  // What a report filter keeps: nothing filtered, or several values.
+  allItems: "(All)",
+  multipleItems: "(Multiple Items)",
+  // An item with no value of its own, under appearance "excel".
+  blank: "(blank)",
   rowsHeading: "Rows",
   rowHeading: "Row {0}",
   valuesHeading: "Values",
@@ -452,8 +458,19 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
     this.container = container;
     this.options = {
-      emptyText: "-",
+      // What a cell with no value shows. Left null it is "-", or nothing at
+      // all under appearance "excel", as Excel leaves an empty cell blank.
+      emptyText: null,
+      // What a group with no value of its own is called: an empty label.
+      // Left null it is emptyText's dash, or Excel's "(blank)" (texts.blank)
+      // under appearance "excel".
+      blankText: null,
       totalText: "Total",
+      // The grand total's own name, Excel's "Grand Total". Left null it is
+      // "Grand Total" while totalText is the default, and totalText itself
+      // once a page names its totals -- a page written before the two were
+      // told apart keeps the one word it chose.
+      grandTotalText: null,
       // A grid needs a name, and a page with two pivots needs two different
       // ones — so it is declarable rather than fixed.
       ariaLabel: "Pivot table",
@@ -538,7 +555,25 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       virtualState: null,
       restoreSelectionFocus: true,
       onSelectionChanged: null,
-      layoutMode: "tabular",
+      // How the row fields are laid out, Excel's report forms: "compact", one
+      // indented column; "outline", a column per field with each group on a
+      // row of its own above its children; "tabular", a column per field with
+      // a group's name on its first child's row and its total below it.
+      // "tree" is the compact column drawn as a tree.
+      layoutMode: "outline",
+      // "excel" draws Excel's head: a row above the column values with the
+      // value's caption in the corner and a button per column field, and the
+      // row fields named on the last head row. "classic" names the column
+      // fields down the corner instead.
+      headerLayout: "classic",
+      // "excel" dresses the grid in Excel's default PivotTable style
+      // (PivotStyleLight16): a light blue head and grand total row, a blue
+      // rule over every group total, labels aligned to the start like a
+      // spreadsheet's text. Null keeps the package's own look.
+      appearance: null,
+      // Excel's "Insert Blank Line after Each Item": an empty row after every
+      // group of an outer row field, and before the grand total.
+      blankRows: false,
       // Where several values are drawn: "columns", a block of value columns
       // under every column header, or "rows", one row per value under every
       // row header (DevExtreme's dataFieldArea: "row"). One value has no
@@ -629,6 +664,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       : `pivot-table__table is-${settings.layoutMode}`;
     if (settings.showBorders === true || settings.showBorders === false) {
       table.classList.add(settings.showBorders ? "is-bordered" : "is-borderless");
+    }
+    if (settings.appearance === "excel") {
+      table.classList.add("is-excel-style");
     }
     // The renderer already ships the whole grid keyboard contract — arrow keys,
     // Enter, Ctrl+C, a roving tabindex and cell selection. Declaring the role is
@@ -1162,7 +1200,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       numberFormat: typeof selection?.value === "number" ? this.getExcelNumberFormat(valueDefinition) : null,
       role: this.getExcelCellRole(cell, row),
       highlight: this.getExcelCellHighlight(cell),
-      fillColor: this.getExcelCellFillColor(cell),
+      fillColor: this.getExcelCellFillColor(cell, row),
       source: this.getExportCellSource(cell, row, selection)
     };
   }
@@ -1188,9 +1226,13 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
   // The heatmap shade, mixed the way the stylesheet mixes it but over white:
   // the sheet has no panel colour. A conditional highlight wins, as on screen,
   // and the exporter applies that rule too.
-  getExcelCellFillColor(cell) {
-    if (!cell.classList.contains("is-heat") || this.getExcelCellHighlight(cell) !== "None") {
+  getExcelCellFillColor(cell, row = cell?.parentElement) {
+    if (this.getExcelCellHighlight(cell) !== "None") {
       return null;
+    }
+
+    if (!cell.classList.contains("is-heat")) {
+      return this.getExcelAppearanceFill(cell, row);
     }
 
     const level = Number.parseFloat(cell.style?.getPropertyValue?.("--pt-heat"));
@@ -1198,7 +1240,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     const heat = parseHexColor(style?.getPropertyValue("--pt-heat-color")) ?? parseHexColor(HEATMAP_COLOR);
 
     if (!Number.isFinite(level)) {
-      return null;
+      return this.getExcelAppearanceFill(cell, row);
     }
 
     const share = Math.max(0, Math.min(1, level)) * HEATMAP_STRENGTH;
@@ -1206,6 +1248,23 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       .map(channel => Math.round(channel * share + 255 * (1 - share)).toString(16).padStart(2, "0"))
       .join("")
       .toUpperCase();
+  }
+
+  // Under appearance "excel" the workbook wears the grid's colours rather than
+  // the exporter's own: the head and the grand total row in Excel's light
+  // blue, group totals on white. Read from the table, so an export of a grid
+  // in the package's own look is unchanged.
+  getExcelAppearanceFill(cell, row) {
+    if (!cell?.closest?.(".is-excel-style")) {
+      return null;
+    }
+
+    const role = this.getExcelCellRole(cell, row);
+    if (role === "Header" || row?.querySelector?.(".pivot-table__row-total-label")) {
+      return "#DDEBF7";
+    }
+
+    return role === "Subtotal" || role === "Total" ? "#FFFFFF" : null;
   }
 
   getExportCellText(cell) {
@@ -1600,10 +1659,23 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     // something to do with it -- sorting or filtering -- so a table with
     // neither keeps the shape it always had.
     const columnFields = settings.columnFields ?? [];
-    const namesColumnFields = columnFields.length > 0 && (
+    // Excel's head: a row of its own above the column values, the value's
+    // caption in its corner and a button per column field over the values;
+    // the row fields are named on the last head row, beside the innermost
+    // column values. Only with a column field: without one Excel's head is
+    // the row field names beside the value captions, which it already is.
+    const excelHeaders = settings.headerLayout === "excel" && columnFields.length > 0;
+    const headerDepth = columnDepth + measureDepth;
+    // Several values under Excel's head: each total column is named for its
+    // value and reaches down to the last head row.
+    const splitsTotals = excelHeaders && measureDepth > 0;
+    const namesColumnFields = !excelHeaders && columnFields.length > 0 && (
       typeof settings.onFilterRequested === "function" ||
       typeof settings.onSortRequested === "function");
     const rowFieldRow = namesColumnFields ? this.createRow() : null;
+    const dataWidth = () => (columnWindow
+      ? this.columnStart(rowDepth, offset + columnPlan.length) - this.columnStart(rowDepth, offset)
+      : this.columnLayout.width) + spacerCount + totalValues.length;
 
     const appendRowFieldHeaders = row => {
       for (let rowLevel = 0; rowLevel < rowDepth; rowLevel++) {
@@ -1619,7 +1691,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
             ? settings.texts.rowLabels
             : label;
         const corner = this.createCell("th", displayLabel, "pivot-table__corner");
-        corner.rowSpan = namesColumnFields ? 1 : columnDepth + measureDepth;
+        corner.rowSpan = namesColumnFields || excelHeaders ? 1 : columnDepth + measureDepth;
         corner.dataset.stickyColumn = String(rowLevel);
         corner.dataset.columnIndex = String(rowLevel);
         const rowField = settings.rowFields[rowLevel] ?? null;
@@ -1635,7 +1707,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
       if (this.measureColumns > 0) {
         const corner = this.createCell("th", settings.texts.valuesHeading, "pivot-table__corner pivot-table__values-corner");
-        corner.rowSpan = namesColumnFields ? 1 : columnDepth + measureDepth;
+        corner.rowSpan = namesColumnFields || excelHeaders ? 1 : columnDepth + measureDepth;
         corner.dataset.stickyColumn = String(rowDepth);
         corner.dataset.columnIndex = String(rowDepth);
         row.appendChild(corner);
@@ -1659,11 +1731,44 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       row.appendChild(cell);
     };
 
+    // Excel's report filters: a row per filter field above the table, its
+    // name and what it keeps -- "(All)", the one value, or "(Multiple
+    // Items)" -- with the field's funnel, then a blank row.
+    const pageFields = settings.headerLayout === "excel" && Array.isArray(settings.pageFields)
+      ? settings.pageFields.filter(entry => entry?.field)
+      : [];
+    if (pageFields.length > 0) {
+      pageFields.forEach(entry => thead.appendChild(this.createPageFieldRow(entry, rowDepth, dataWidth(), settings)));
+      const gap = this.createRow("pivot-table__page-field-gap");
+      gap.setAttribute("aria-hidden", "true");
+      const blank = this.createCell("th", "", "pivot-table__page-field-gap-cell");
+      blank.colSpan = this.dataStart(rowDepth) + dataWidth();
+      gap.appendChild(blank);
+      thead.appendChild(gap);
+    }
+
+    if (excelHeaders) {
+      thead.appendChild(this.createFieldHeaderRow(rowDepth, values, columnFields, dataWidth(), settings));
+    }
+
     for (let level = 0; level < columnDepth; level++) {
       const row = this.createRow();
 
       if (namesColumnFields) {
         appendColumnFieldHeader(row, level);
+      } else if (excelHeaders) {
+        // A blank corner down to the last head row, which names the row
+        // fields beside the innermost column values.
+        if (level === 0 && headerDepth > 1) {
+          const blank = this.createCell("th", "", "pivot-table__corner pivot-table__corner-blank");
+          blank.colSpan = this.dataStart(rowDepth);
+          blank.rowSpan = headerDepth - 1;
+          blank.dataset.stickyColumn = "0";
+          row.appendChild(blank);
+        }
+        if (level === headerDepth - 1) {
+          appendRowFieldHeaders(row);
+        }
       } else if (level === 0) {
         appendRowFieldHeaders(row);
       }
@@ -1675,6 +1780,20 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       }
 
       for (const group of groups) {
+        if (group.subtotal && splitsTotals && !group.collapsed) {
+          // Excel names a total column per value, down to the last head
+          // row: "2024 Total Sum of Amount", rather than one "2024 Total"
+          // over the value captions.
+          const path = columnPlan[group.start]?.columnHeader ?? [];
+          const prefix = `${this.displayValue(group.value, settings)} ${settings.totalText}`;
+          this.drawnValues(offset + group.start, values).forEach((value, valueIndex) => {
+            row.appendChild(this.createSplitTotalHeader(
+              `${prefix} ${value.label}`, value, level, headerDepth - level,
+              this.columnStart(rowDepth, offset + group.start) + valueIndex, path, "T", settings));
+          });
+          continue;
+        }
+
         if (group.subtotal) {
           // Its own label down to the value headers: the levels below
           // belong to the columns it totals, not to it. A collapsed group
@@ -1747,8 +1866,15 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         row.appendChild(after);
       }
 
-      if (level === 0 && totalValues.length > 0) {
-        const total = this.createCell("th", settings.totalText, "pivot-table__measure-header");
+      if (level === 0 && totalValues.length > 0 && splitsTotals) {
+        totalValues.forEach((value, valueIndex) => {
+          row.appendChild(this.createSplitTotalHeader(
+            `${settings.totalText} ${value.label}`, value, 0, headerDepth,
+            this.totalStart(rowDepth) + valueIndex, [], "GT", settings));
+        });
+      } else if (level === 0 && totalValues.length > 0) {
+        const grandTotalLabel = this.grandTotalText(settings);
+        const total = this.createCell("th", grandTotalLabel, "pivot-table__measure-header");
         total.colSpan = totalValues.length;
         total.rowSpan = columnDepth;
         total.dataset.stickyRow = "0";
@@ -1757,7 +1883,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         total.dataset.columnType = "GT";
         if (measureDepth === 0 && values.length === 1 && !values[0].slot) {
           total.dataset.columnIndex = total.dataset.columnStart;
-          this.decorateSortableHeader(total, settings.totalText, {
+          this.decorateSortableHeader(total, grandTotalLabel, {
             mode: "RowTotalValue",
             valueKey: totalValues[0].key
           }, settings);
@@ -1771,7 +1897,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     if (measureDepth > 0) {
       const measureRow = this.createRow();
 
-      if (namesColumnFields) {
+      if (excelHeaders) {
+        appendRowFieldHeaders(measureRow);
+      } else if (namesColumnFields) {
         // The corner block keeps its width on every head row, or the value
         // headers below would slide left out from under their columns.
         const filler = this.createCell("th", "", "pivot-table__corner");
@@ -1789,6 +1917,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         const entry = columnPlan[index];
         const position = offset + index;
         const isSubtotal = entry?.type === "subtotal";
+        if (splitsTotals && isSubtotal && !entry.collapsed) {
+          continue;
+        }
 
         this.drawnValues(position, values).forEach((value, valueIndex) => {
           const cell = this.createCell(
@@ -1818,7 +1949,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         measureRow.appendChild(after);
       }
 
-      totalValues.forEach((value, valueIndex) => {
+      (splitsTotals ? [] : totalValues).forEach((value, valueIndex) => {
         const totalCell = this.createCell("th", value.label, "pivot-table__value-header pivot-table__total-value-header");
         totalCell.dataset.stickyRow = String(columnDepth);
         totalCell.dataset.columnIndex = String(this.totalStart(rowDepth) + valueIndex);
@@ -1841,14 +1972,89 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // the row names an axis, not a coordinate, so there is nothing to line up
       // with underneath.
       const filler = this.createCell("th", "", "pivot-table__column-field-filler");
-      filler.colSpan = (columnWindow
-        ? this.columnStart(rowDepth, offset + columnPlan.length) - this.columnStart(rowDepth, offset)
-        : this.columnLayout.width) + spacerCount + totalValues.length;
+      filler.colSpan = dataWidth();
       rowFieldRow.appendChild(filler);
       thead.appendChild(rowFieldRow);
     }
 
     return thead;
+  }
+
+  // One report filter row of Excel's head: the field's name in the corner and
+  // what it keeps beside it, with the field's funnel.
+  createPageFieldRow(entry, rowDepth, width, settings) {
+    const row = this.createRow("pivot-table__page-field-row");
+    const label = entry.label ?? entry.field;
+    const name = this.createCell("th", label, "pivot-table__corner pivot-table__page-field-label");
+    name.colSpan = this.dataStart(rowDepth);
+    name.dataset.stickyColumn = "0";
+    row.appendChild(name);
+
+    const kept = entry.text ?? (entry.filtered ? settings.texts.multipleItems : settings.texts.allItems);
+    const value = this.createCell("th", kept, "pivot-table__page-field-value");
+    value.colSpan = Math.max(1, width);
+    value.dataset.field = entry.field;
+    this.decorateFilterableHeader(value, label, entry.field, settings);
+    row.appendChild(value);
+    return row;
+  }
+
+  // One total column of Excel's head, named for its value ("2024 Total Sum
+  // of Amount"), from its level down to the last head row.
+  createSplitTotalHeader(label, value, level, rowSpan, columnIndex, columnPath, columnType, settings) {
+    const cell = this.createCell("th", label, columnType === "GT"
+      ? "pivot-table__measure-header pivot-table__total-value-header"
+      : "pivot-table__column-header pivot-table__column-subtotal-header");
+    cell.rowSpan = rowSpan;
+    cell.dataset.stickyRow = String(level);
+    cell.dataset.columnIndex = String(columnIndex);
+    cell.dataset.columnStart = String(columnIndex);
+    cell.dataset.valueKey = value.key;
+    cell.dataset.columnPath = JSON.stringify(columnPath);
+    cell.dataset.columnType = columnType;
+    this.decorateSortableHeader(cell, label, {
+      mode: "RowTotalValue",
+      valueKey: value.key,
+      ...(columnPath.length > 0 ? { columnPath } : {})
+    }, settings);
+    return cell;
+  }
+
+  // Excel's top head row: the value's caption in the corner ("Sum of Amount"),
+  // blank with several values, and a button per column field over the
+  // values, the last stretched to the table's end. Compact names a lone
+  // column field "Column Labels", as Excel does.
+  createFieldHeaderRow(rowDepth, values, columnFields, width, settings) {
+    const row = this.createRow();
+    row.classList?.add("pivot-table__field-row");
+    const captionText = values.length === 1 && !values[0].slot ? values[0].label ?? values[0].key ?? "" : "";
+    const caption = this.createCell("th", captionText, "pivot-table__corner pivot-table__data-caption");
+    caption.colSpan = this.dataStart(rowDepth);
+    caption.dataset.stickyColumn = "0";
+    row.appendChild(caption);
+
+    if (width < columnFields.length) {
+      const joined = columnFields.map((field, level) => settings.columnFieldLabels?.[level] ?? field).join(" / ");
+      const cell = this.createCell("th", joined, "pivot-table__column-field pivot-table__field-header");
+      cell.colSpan = Math.max(1, width);
+      row.appendChild(cell);
+      return row;
+    }
+
+    const compactLabel = isOneColumnLayout(settings) && columnFields.length === 1;
+    columnFields.forEach((field, level) => {
+      const label = compactLabel
+        ? settings.texts.columnLabels
+        : settings.columnFieldLabels?.[level] ?? field;
+      const cell = this.createCell("th", label, "pivot-table__column-field pivot-table__field-header");
+      cell.colSpan = level === columnFields.length - 1 ? width - (columnFields.length - 1) : 1;
+      cell.dataset.field = field;
+      this.decorateSortableHeader(cell, label, { mode: "ColumnLabel", field }, settings);
+      this.decorateFilterableHeader(cell, label, field, settings);
+      row.appendChild(cell);
+    });
+
+    return row;
   }
 
   // One head row's cells, read off the column plan. A detail column, or a
@@ -1926,11 +2132,33 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     const columns = this.createColumnContext(columnHeaders, settings, columnSubtotals);
 
     let previousVisibleRowHeader = null;
+    const mergesGroupRows = this.mergesGroupRows(settings);
+    let pendingOpens = [];
+    // Excel's "Insert Blank Line after Each Item": an empty row wherever a
+    // group of an outer row field ends, and before the grand total. Not under
+    // virtual scrolling, whose pages count the pivot's own rows.
+    const insertsBlankRows = settings.blankRows === true && !settings.virtualState && actualRowDepth > 1;
+    const blankRow = () => this.createBlankRow(this.columnCount(rowDepth, columnHeaders, values, settings));
+    let lastDrawnHeader = null;
 
-    rowPlan.forEach(rowInfo => {
-      if (this.isRowHidden(rowInfo.rowHeader, rowInfo.type)) {
+    rowPlan.forEach(plannedRow => {
+      if (this.isRowHidden(plannedRow.rowHeader, plannedRow.type)) {
         return;
       }
+
+      if (mergesGroupRows && this.isOpeningRow(plannedRow)) {
+        pendingOpens.push({ level: plannedRow.level, key: plannedRow.key });
+        return;
+      }
+
+      const rowInfo = pendingOpens.length > 0 ? { ...plannedRow, opens: pendingOpens } : plannedRow;
+      pendingOpens = [];
+
+      if (insertsBlankRows && lastDrawnHeader &&
+        this.leavesOuterGroup(lastDrawnHeader, rowInfo.rowHeader, actualRowDepth - 1)) {
+        tbody.appendChild(blankRow());
+      }
+      lastDrawnHeader = rowInfo.rowHeader;
 
       const buildRow = rowValues => this.createPivotBodyRow(
         rowInfo,
@@ -1961,6 +2189,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     });
 
     if (this.showsGrandTotalRow(values, settings)) {
+      if (insertsBlankRows && lastDrawnHeader) {
+        tbody.appendChild(blankRow());
+      }
       const buildTotal = rowValues => this.createGrandTotalRow(
         rowHeaders,
         columnHeaders,
@@ -2046,6 +2277,27 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     }
   }
 
+  // Whether moving from one row to the next leaves a group of an outer row
+  // field -- the first `levels` fields -- which is where a blank line goes.
+  leavesOuterGroup(previous, next, levels) {
+    for (let level = 0; level < levels; level++) {
+      if (previous[level] !== next[level]) {
+        return previous.length > level;
+      }
+    }
+
+    return false;
+  }
+
+  createBlankRow(columnCount) {
+    const row = this.createRow("pivot-table__blank-row");
+    row.setAttribute("aria-hidden", "true");
+    const cell = this.createCell("td", "", "pivot-table__blank-cell");
+    cell.colSpan = columnCount;
+    row.appendChild(cell);
+    return row;
+  }
+
   createVirtualSpacer(height, columnCount, position) {
     const row = this.createRow(`pivot-table__virtual-spacer is-${position}`);
     row.setAttribute("aria-hidden", "true");
@@ -2075,6 +2327,11 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       group: "pivot-table__group-row",
       subtotal: "pivot-table__subtotal-row"
     }[rowInfo.type] ?? "pivot-table__detail-row";
+    if (rowInfo.type !== "detail") {
+      // Which row field the group belongs to: Excel's style draws only the
+      // outermost one's rule.
+      row.dataset.groupLevel = String(rowInfo.level);
+    }
     this.registerSelectionRow(row, rowSelection);
 
     if (isOneColumnLayout(settings)) {
@@ -2286,8 +2543,20 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         rowLevel < rowInfo.rowHeader.length &&
         previousRowHeader[rowLevel] === rowInfo.rowHeader[rowLevel];
 
-      if (rowInfo.type === "subtotal" && rowLevel === rowInfo.level) {
-        const label = `${this.displayValue(value, settings)} ${settings.totalText}`;
+      const opens = rowInfo.opens?.find(entry => entry.level === rowLevel);
+      if (opens) {
+        // Excel's tabular form: the group's name and toggle on its first row.
+        const label = this.displayValue(value, settings);
+        header.classList.add("is-group-start");
+        header.appendChild(this.createSubtotalToggle(opens.key, label));
+        header.appendChild(document.createTextNode(label));
+      } else if (rowInfo.type === "subtotal" && rowLevel === rowInfo.level) {
+        // Excel's shape: a total above its rows is the group's own row and
+        // carries the group's name alone; only a total closing the group is
+        // named as one ("North Total").
+        const label = rowInfo.trailing
+          ? `${this.displayValue(value, settings)} ${settings.totalText}`
+          : this.displayValue(value, settings);
         // The toggle belongs to the row that opens the group; a total
         // closing it has none.
         if (!rowInfo.trailing) {
@@ -2328,11 +2597,10 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     header.classList.add("is-compact");
 
     if (rowInfo.type === "subtotal") {
-      // In a tree the row is the parent node itself, already above its
-      // children, so it is named for the group rather than as its total.
-      // A trailing total is named as one even in a tree: the group's own
-      // name is already on the header row above its children.
-      const label = settings.layoutMode === "tree" && !rowInfo.trailing
+      // A total above its rows is the group's own row, so it carries the
+      // group's name, as Excel's compact form does; a trailing total is named
+      // as one, since the group's name is already on the row above.
+      const label = !rowInfo.trailing
         ? this.displayValue(value, settings)
         : `${this.displayValue(value, settings)} ${settings.totalText}`;
       if (!rowInfo.trailing) {
@@ -2427,7 +2695,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // collapsed group is its total row alone, toggle and all, wherever the
       // totals otherwise go.
       const totalAfter = type === "subtotal" &&
-        settings.totalsPosition === "after" &&
+        this.totalsAfter(settings) &&
         !this.collapsedRows?.has(row.key);
 
       // Both rows keep the group's key: the header so its toggle collapses
@@ -2440,6 +2708,25 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         plan.push({ ...row, trailing: true });
       }
     }
+  }
+
+  // Whether a group's total closes it. Excel's tabular form has nowhere else
+  // to put it -- the group's first row is its first child's -- so there it is
+  // always below, whatever totalsPosition says.
+  totalsAfter(settings) {
+    return settings?.totalsPosition === "after" || settings?.layoutMode === "tabular";
+  }
+
+  // Excel's tabular form: a group has no header row of its own. Its name, and
+  // the toggle that folds it, go on the row of its first child, so the row
+  // that would have opened it is left out and handed on as an "opens" entry.
+  // A folded group is still its own row: it has no child to sit on.
+  mergesGroupRows(settings) {
+    return settings?.layoutMode === "tabular";
+  }
+
+  isOpeningRow(rowInfo) {
+    return rowInfo.type === "group" && !this.collapsedRows?.has(rowInfo.key);
   }
 
   groupItemsByLevel(items, level) {
@@ -2612,6 +2899,18 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
     table.addEventListener("dblclick", event => {
       if (event.target.closest("button, input, select, a, .pivot-table__resize-handle")) {
+        return;
+      }
+
+      // Excel folds or opens a group when its label is double-clicked, as
+      // its box does.
+      const header = event.target.closest("th");
+      const toggle = header && table.contains(header)
+        ? header.querySelector(":scope > .pivot-table__toggle")
+        : null;
+      if (toggle) {
+        event.preventDefault();
+        toggle.click();
         return;
       }
 
@@ -3747,6 +4046,17 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     cell.style.maxWidth = value;
   }
 
+  // The grand total's name: grandTotalText, or what it falls back to (see the
+  // option's note).
+  grandTotalText(settings = this.lastSettings ?? this.options) {
+    if (settings?.grandTotalText) {
+      return settings.grandTotalText;
+    }
+
+    const total = settings?.totalText;
+    return !total || total === "Total" ? "Grand Total" : total;
+  }
+
   createGrandTotalRow(rowHeaders, columnHeaders, rowDepth, values, lookup, grandTotals, settings, columnTotals = null,
     columns = this.createColumnContext(columnHeaders, settings)) {
     const row = this.createRow();
@@ -3760,7 +4070,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     this.registerSelectionRow(row, rowSelection);
 
     for (let rowLevel = 0; rowLevel < rowDepth; rowLevel++) {
-      const label = rowLevel === 0 ? settings.totalText : "";
+      const label = rowLevel === 0 ? this.grandTotalText(settings) : "";
       const header = this.createCell("th", label, "pivot-table__row-total-label", "rowheader");
       header.dataset.stickyColumn = String(rowLevel);
       header.dataset.columnIndex = String(rowLevel);
@@ -3895,6 +4205,12 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     // belongs to the row it starts in.
     let top = 0;
     for (const row of table.tHead?.rows ?? []) {
+      // The report filter rows scroll away with the page, so they hold no
+      // place in the stuck head.
+      if (row.classList?.contains("pivot-table__page-field-row") ||
+        row.classList?.contains("pivot-table__page-field-gap")) {
+        continue;
+      }
       for (const cell of row.cells) {
         cell.style.setProperty("--sticky-top", `${top}px`);
       }
@@ -3940,7 +4256,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     return row;
   }
 
-  // The glyph is the whole button, so without a name a screen reader announces
+  // The box is the whole button, so without a name a screen reader announces
   // nothing but "button", and without aria-expanded there is no way to tell a
   // collapsed group from an expanded one.
   createSubtotalToggle(key, label, axis = "row") {
@@ -3955,7 +4271,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     } else {
       toggle.dataset.subtotalKey = key;
     }
-    toggle.textContent = collapsed ? "▸" : "▾";
+    // Excel's box with a minus or a plus in it, drawn by the stylesheet: a
+    // glyph would land in the cell's text, and so in a copy or an export.
+    toggle.textContent = "";
     toggle.setAttribute("aria-expanded", String(!collapsed));
     toggle.setAttribute("aria-label", label);
     return toggle;
@@ -4236,9 +4554,19 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     return empty;
   }
 
+  emptyText(settings) {
+    return settings?.emptyText ?? (settings?.appearance === "excel" ? "" : "-");
+  }
+
+  blankText(settings) {
+    return settings?.blankText ?? (settings?.appearance === "excel"
+      ? settings?.texts?.blank ?? TEXTS.blank
+      : this.emptyText(settings));
+  }
+
   displayValue(value, settings) {
     if (value === null || value === undefined || value === "") {
-      return settings.emptyText;
+      return this.blankText(settings);
     }
 
     return String(value);
@@ -4246,7 +4574,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
 
   formatValue(value, settings, valueDefinition = null) {
     if (value === null || value === undefined) {
-      return settings.emptyText;
+      return this.emptyText(settings);
     }
 
     if (typeof value !== "number") {

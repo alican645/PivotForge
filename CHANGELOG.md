@@ -14,6 +14,77 @@ change will require a new major version.
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-14
+
+The first stable release. The grid reads cell for cell like an Excel
+PivotTable: Excel's compact, outline and tabular report forms, its head, its
+⊟/⊞ toggles, its "Grand Total" and "North Total" names, and its default style.
+From here on an incompatible public API change requires a new major version.
+
+### Breaking
+
+- `PivotForge.AspNetCore`: `layoutMode: "tabular"` (`PivotGridLayoutMode.Tabular`) is now Excel's
+  tabular form: a group has no row of its own, its name and toggle sit on its first child's row,
+  and its total closes it ("North Total"), whatever `totalsPosition` says. What `"tabular"` drew
+  before is Excel's outline form, now `layoutMode: "outline"` (`PivotGridLayoutMode.Outline`), and
+  it is the renderer's default, so a grid that never named a layout draws as it did. A stored
+  view with a layout it does not know falls back to outline.
+
+### Added
+
+- `PivotForge.AspNetCore`: `grandTotalText` (`grand-total-text`, `GrandTotalText(string)`) names the
+  grand total row and column apart from a group's total, as Excel's "Grand Total" and "North Total"
+  are. Left unset it is "Grand Total" while `totalText` is the default, and `totalText` once a page
+  names its totals, so a page written before keeps its one word. The Turkish pack says "Genel Toplam".
+- `PivotForge.AspNetCore`: `layoutMode: "outline"` / `PivotGridLayoutMode.Outline`, Excel's outline
+  form: a column per row field, each group on a row of its own above its children.
+- `PivotForge.AspNetCore`: `headerLayout: "excel"` (`header-layout="Excel"`,
+  `HeaderLayout(PivotGridHeaderLayout)`) draws Excel's head: a row above the column values with the
+  value's caption in the corner and a sortable, filterable button per column field (compact names a
+  lone one "Column Labels" / "Sütun Etiketleri"), and the row fields named on the last head row
+  beside the innermost column values instead of on a blank row of their own. The default,
+  `"classic"`, keeps the column fields down the corner. With several values each total column is
+  named for its value down to the last head row, as Excel names them ("2024 Total Tutar",
+  "Total Tutar"), rather than one total header over the value captions.
+- `PivotForge.AspNetCore`: under `headerLayout: "excel"` the filter area's fields are listed above
+  the table as Excel's report filters: a row per field with its name and what it keeps — "(All)",
+  the one value an include filter picked, or "(Multiple Items)" ("(Tümü)", "(Birden Çok Öğe)") —
+  carrying the field's funnel, then a blank row. A renderer drawn without the widget takes them as
+  `pageFields: [{ field, label, filtered, text }]`.
+- `PivotForge.AspNetCore`: `appearance: "excel"` (`appearance="Excel"`,
+  `Appearance(PivotGridAppearance)`) dresses the grid in Excel's default PivotTable style,
+  PivotStyleLight16: a light blue head and grand total row closed by a blue rule, a blue rule over
+  every group total of the outermost row field, the grand total column in regular weight, labels aligned to the start, and a
+  sort arrow only once a field is sorted. Its colours are `--pt-xl-head-bg`, `--pt-xl-rule`,
+  `--pt-xl-text` and `--pt-xl-grid`. Under it an empty cell is blank and an item with no value is
+  "(blank)" ("(boş)" in Turkish), as in Excel, unless the page names them. In the compact form a
+  level is indented by the toggle's width, so a child's label starts under its parent's. A selected cell keeps
+  its fill inside Excel's green frame, a selected row header lights its row in the sheet's range
+  grey, and a copied cell gets a dashed frame. An Excel export of such a grid wears the same
+  colours: the head and the grand total row in light blue, group totals on white.
+- `PivotForge.AspNetCore`: `blankText` (`blank-text`, `BlankText(string)`) names an item with no
+  value of its own apart from an empty cell's `emptyText`.
+- `PivotForge.AspNetCore`: `blankRows` (`blank-rows`, `BlankRows(bool)`), Excel's "Insert Blank Line
+  after Each Item": an empty row after every group of an outer row field and before the grand
+  total. Not drawn under virtual scrolling.
+
+### Changed
+
+- `PivotForge.AspNetCore`: a total above its rows carries the group's name alone ("North", not
+  "North Total"), as Excel's compact and outline forms draw it; only a total closing its group is
+  named as one. The tree layout already did this.
+- `PivotForge.AspNetCore`: a group's toggle is Excel's box — a small square with a minus while the
+  group is open and a plus once it is folded — drawn by the stylesheet, so the cell's text no longer
+  carries a ▾/▸ glyph. `--pt-toggle-size`, `--pt-toggle-border`, `--pt-toggle-bg` and
+  `--pt-toggle-color` restyle it.
+- `PivotForge.AspNetCore`: double-clicking a group's label folds or opens the group, as Excel does;
+  a double-click on a value still opens its details.
+
+## [0.14.0-preview.1] — 2026-11-20
+
+A spreadsheet look: the grid is sized like Excel's, and the field designer is
+laid out like Excel's field pane.
+
 ### Changed
 
 - `PivotForge.AspNetCore`: the grid is sized like a spreadsheet — 24px rows, 64px narrowest
@@ -1041,7 +1112,9 @@ the endpoints a way to say no.
 Initial preview release of the PivotForge pivot engine and its ASP.NET Core
 integration.
 
-[Unreleased]: https://github.com/alican645/PivotForge/compare/v0.13.0-preview.1...HEAD
+[Unreleased]: https://github.com/alican645/PivotForge/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/alican645/PivotForge/compare/v0.14.0-preview.1...v1.0.0
+[0.14.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.13.0-preview.1...v0.14.0-preview.1
 [0.13.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.12.0-preview.1...v0.13.0-preview.1
 [0.12.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.11.0-preview.1...v0.12.0-preview.1
 [0.11.0-preview.1]: https://github.com/alican645/PivotForge/compare/v0.10.0-preview.1...v0.11.0-preview.1

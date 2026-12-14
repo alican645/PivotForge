@@ -2012,6 +2012,25 @@ select {
   font-weight: 600;
 }
 
+/* Excel's head row: the value's caption in the corner and the column field
+   buttons over the values, read as plain field labels. */
+.pivot-table__field-header {
+  position: sticky;
+  top: var(--sticky-top, 0px);
+  z-index: 5;
+  background: var(--pt-header-bg) !important;
+  text-align: start !important;
+}
+
+.pivot-table__field-header.is-sortable {
+  padding: 0 !important;
+}
+
+.pivot-table__field-header .pivot-table__sort-button {
+  width: auto;
+  justify-content: flex-start;
+}
+
 .pivot-table__column-field-filler {
   position: sticky;
   top: var(--sticky-top, 0px);
@@ -2272,25 +2291,53 @@ select {
 }
 
 .pivot-table__toggle {
-  width: 14px;
-  height: 14px;
-  display: inline-grid;
-  place-items: center;
-  vertical-align: middle;
+  /* Excel's expand/collapse button: a small square with a minus while the
+     group is open and a plus once it is folded. */
+  position: relative;
+  box-sizing: border-box;
+  width: var(--pt-toggle-size, 11px);
+  height: var(--pt-toggle-size, 11px);
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: -1px;
   margin-inline-end: 4px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--pt-toggle-border, #919191);
   border-radius: 0;
-  background: transparent;
-  color: var(--pt-muted);
+  background: var(--pt-toggle-bg, #ffffff);
+  color: var(--pt-toggle-color, #404040);
   cursor: pointer;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1;
+  font-size: 0;
+  line-height: 0;
+}
+
+.pivot-table__toggle::before,
+.pivot-table__toggle[aria-expanded="false"]::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+/* The minus. */
+.pivot-table__toggle::before {
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+/* The plus' upright, only while folded. */
+.pivot-table__toggle[aria-expanded="false"]::after {
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
 }
 
 .pivot-table__toggle:hover {
-  color: var(--pt-text);
+  border-color: var(--pt-toggle-color, #404040);
 }
 
 /* A column group's toggle sits before its label in the header. Next to a
@@ -4056,8 +4103,161 @@ select {
   background-position: right 13px top 0 !important;
 }
 
-/* A collapsed group's arrow points along the reading direction. */
-.pivot-table__toggle[aria-expanded="false"]:dir(rtl) {
-  transform: scaleX(-1);
+
+
+/* appearance: "excel" -- Excel's default PivotTable style, PivotStyleLight16,
+   on a sheet's gridlines. The colours are variables, so a page can retint it
+   without restating the rules. */
+.pivot-table__table.is-excel-style {
+  --pt-xl-head-bg: #ddebf7;
+  --pt-xl-rule: #9bc2e6;
+  --pt-xl-text: #000000;
+  --pt-xl-grid: #d4d4d4;
+  --pt-header-bg: var(--pt-xl-head-bg);
+  --pt-header-text: var(--pt-xl-text);
+  --pt-total-bg: var(--pt-xl-head-bg);
+  --pt-border: var(--pt-xl-grid);
+  --pt-text: var(--pt-xl-text);
+  font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", system-ui, sans-serif;
+  color: var(--pt-xl-text);
 }
 
+.pivot-table__table.is-excel-style thead th {
+  font-weight: 700;
+  color: var(--pt-xl-text) !important;
+}
+
+/* The head closes with Excel's blue rule. */
+.pivot-table__table.is-excel-style thead tr:last-child th {
+  box-shadow: inset 0 -1px 0 var(--pt-xl-rule);
+}
+
+/* A spreadsheet aligns text to the start: column items, captions and the
+   grand total's name, as Excel draws them; numbers stay at the end. */
+.pivot-table__table.is-excel-style .pivot-table__column-header,
+.pivot-table__table.is-excel-style .pivot-table__measure-header,
+.pivot-table__table.is-excel-style .pivot-table__value-header,
+.pivot-table__table.is-excel-style .pivot-table__column-subtotal-header {
+  text-align: start !important;
+}
+
+.pivot-table__table.is-excel-style thead .pivot-table__sort-button {
+  justify-content: flex-start;
+}
+
+/* A group's total row: bold under a blue rule. */
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row th,
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row td {
+  box-shadow: inset 0 1px 0 var(--pt-xl-rule);
+}
+
+/* The grand total column reads like any other value column; only its head
+   and the grand total row are marked. */
+.pivot-table__table.is-excel-style .pivot-table__row-total {
+  background: var(--pt-panel) !important;
+  font-weight: 400;
+}
+
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row .pivot-table__row-total {
+  font-weight: 700;
+}
+
+.pivot-table__table.is-excel-style .pivot-table__column-total,
+.pivot-table__table.is-excel-style .pivot-table__grand-total,
+.pivot-table__table.is-excel-style .pivot-table__row-total-label {
+  background: var(--pt-xl-head-bg) !important;
+  box-shadow: inset 0 1px 0 var(--pt-xl-rule);
+  font-weight: 700;
+  color: var(--pt-xl-text) !important;
+}
+
+/* Excel marks a field's button only once it is sorted; the idle arrow shows
+   while the pointer or focus is on it, so the header stays discoverable. */
+.pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active) .pivot-table__sort-indicator {
+  visibility: hidden;
+}
+
+.pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active):hover .pivot-table__sort-indicator,
+.pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active):focus-visible .pivot-table__sort-indicator {
+  visibility: visible;
+}
+
+/* Excel's selection: the active cell keeps its fill and gets the green
+   frame; a selected row header lights its row in the sheet's range grey; a
+   copied cell gets the dashed frame Excel's copy draws. */
+.pivot-table__table.is-excel-style {
+  --pt-xl-select: #217346;
+  --pt-xl-range: #e7e7e7;
+  --pt-selection-ring: var(--pt-xl-select);
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected > th,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected > td {
+  background: var(--pt-xl-range) !important;
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > th,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > td:not(.is-cell-selected) {
+  background: var(--pt-panel) !important;
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > .pivot-table__row-total-label,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > .pivot-table__column-total,
+.pivot-table__table.is-excel-style tbody tr.is-row-selected:has(> td.is-cell-selected) > .pivot-table__grand-total {
+  background: var(--pt-xl-head-bg) !important;
+}
+
+.pivot-table__table.is-excel-style tbody tr.is-row-selected > td.is-cell-selected {
+  background: var(--pt-panel) !important;
+  box-shadow: inset 0 0 0 2px var(--pt-xl-select);
+}
+
+.pivot-table__table.is-excel-style tbody td.is-cell-copied {
+  box-shadow: none;
+  outline: 1px dashed var(--pt-xl-select);
+  outline-offset: -3px;
+}
+
+/* PivotStyleLight16 rules only the outermost row field's groups ("Row
+   Subheading 1"); the groups inside them are bold without a rule. */
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row:not([data-group-level="0"]) > th,
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row:not([data-group-level="0"]) > td {
+  box-shadow: none;
+}
+
+/* Excel's report filters above the table: the field's name, and what it keeps
+   in a white cell with the field's funnel; a blank row parts them from the
+   table. They scroll away with the page rather than sticking. */
+.pivot-table__page-field-row th,
+.pivot-table__page-field-gap th {
+  position: static !important;
+}
+
+.pivot-table__page-field-label {
+  font-weight: 700;
+}
+
+.pivot-table__page-field-value {
+  text-align: start !important;
+  background: var(--pt-panel) !important;
+  font-weight: 400 !important;
+}
+
+.pivot-table__page-field-gap-cell {
+  background: var(--pt-panel) !important;
+  border-inline-end-color: transparent !important;
+}
+
+.pivot-table__table.is-excel-style thead tr.pivot-table__page-field-row th,
+.pivot-table__table.is-excel-style thead tr.pivot-table__page-field-gap th {
+  box-shadow: none;
+}
+
+/* Excel's compact form indents a level by the width of the box before it, so
+   a child's label starts under its parent's label: 18px a level becomes the
+   toggle's 11px and its 4px gap. Not the tree, whose guides are laid out on
+   the 18px step. */
+.pivot-table__table.is-excel-style.is-compact:not(.is-tree) .pivot-table__row-header.is-compact,
+.pivot-table__table.is-excel-style.is-compact:not(.is-tree) .pivot-table__subtotal-header.is-compact {
+  padding-inline-start: calc(var(--pt-cell-padding-inline) + var(--pivot-indent, 0px) * 15 / 18) !important;
+}

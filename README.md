@@ -1,8 +1,8 @@
 # PivotForge
 
 [![CI](https://github.com/alican645/PivotForge/actions/workflows/ci.yml/badge.svg)](https://github.com/alican645/PivotForge/actions/workflows/ci.yml)
-[![PivotForge.Core](https://img.shields.io/nuget/vpre/PivotForge.Core.svg?label=PivotForge.Core)](https://www.nuget.org/packages/PivotForge.Core)
-[![PivotForge.AspNetCore](https://img.shields.io/nuget/vpre/PivotForge.AspNetCore.svg?label=PivotForge.AspNetCore)](https://www.nuget.org/packages/PivotForge.AspNetCore)
+[![PivotForge.Core](https://img.shields.io/nuget/v/PivotForge.Core.svg?label=PivotForge.Core)](https://www.nuget.org/packages/PivotForge.Core)
+[![PivotForge.AspNetCore](https://img.shields.io/nuget/v/PivotForge.AspNetCore.svg?label=PivotForge.AspNetCore)](https://www.nuget.org/packages/PivotForge.AspNetCore)
 
 ![PivotForge icon](assets/brand/pivotforge-icon.png)
 
@@ -10,7 +10,7 @@ Interactive pivot tables forged for .NET.
 
 PivotForge is a dependency-light pivot engine and ASP.NET Core integration for operational reporting applications. It supports grouping, date grouping into year, quarter, month, day and weekday levels, filtering, sorting, multiple aggregations, calculated fields, show-as calculations, drill-down, paging, cancellation, Excel and CSV export, saved views, selection, conditional formatting, state persistence, and large-data workflows. The rendered grid is operable with a mouse, a touch screen or the keyboard alone, declares `role="grid"` for screen readers, formats in the reader's own culture unless a page pins one, and speaks English by default — a locale pack, chosen from the request's UI culture, switches every string it shows.
 
-> The current preview is `0.13.0-preview.1`.
+> The current release is `1.0.0`, the first stable version: from here on an incompatible public API change requires a new major version.
 
 ## Packages
 
@@ -23,11 +23,11 @@ Both packages can be consumed by .NET 8, .NET 9, and .NET 10 applications.
 
 ## Installation
 
-After the preview is published to NuGet:
+From NuGet:
 
 ```bash
-dotnet add package PivotForge.Core --version 0.13.0-preview.1
-dotnet add package PivotForge.AspNetCore --version 0.13.0-preview.1
+dotnet add package PivotForge.Core --version 1.0.0
+dotnet add package PivotForge.AspNetCore --version 1.0.0
 ```
 
 Installing `PivotForge.AspNetCore` brings `PivotForge.Core` transitively.
@@ -202,6 +202,45 @@ Name a host element and get a drag-and-drop panel — a searchable available-fie
 ```
 
 A field placed in `Available` needs an explicit `role` (`Dimension` or `Measure`), because there is no area to infer it from; role rules then govern where it can be dropped — a measure only into the data area, a dimension into row/column/filter. Chips are moved with a mouse, a finger or a pen (a touch drag starts from the chip's grip), or entirely from the keyboard: `Space` picks a field up, the arrow keys move it between zones and slots, `Space` drops it and `Escape` cancels. A filter chip's `▼` opens a packaged value picker, and so does the `▼` on every row field's header in the table itself — a filter belongs to the field, so a row field can be filtered where it stands without moving it into the Filters zone. Still missing: a show-as menu is in the per-field settings modal but a sort panel is not. See [Field designer](docs/aspnetcore-integration.md#field-designer) in the integration guide for the full reference.
+
+### Excel Look
+
+Four options make the grid read cell for cell like an Excel PivotTable:
+
+```cshtml
+<pivot-grid id="pivotGrid"
+            layout-mode="Compact"
+            header-layout="Excel"
+            appearance="Excel"
+            total-text="Toplam"
+            grand-total-text="Genel Toplam">
+    ...
+</pivot-grid>
+```
+
+- `layout-mode` picks Excel's report form. `Compact` is Excel's default: one indented row label
+  column under "Row Labels", each group's row named for the group and carrying its totals.
+  `Outline` gives each row field its own column with each group on a row of its own; `Tabular`
+  puts a group's name on its first child's row and closes the group with its total row
+  ("Ege Toplam"). `repeat-row-labels` and `blank-rows` are Excel's "Repeat All Item Labels" and
+  "Insert Blank Line after Each Item".
+- `header-layout="Excel"` draws Excel's head: the value's caption in the corner, a sortable,
+  filterable button per column field above the column values ("Column Labels" in compact form),
+  and the row fields named beside the innermost column values.
+- `appearance="Excel"` dresses the grid in Excel's default style, PivotStyleLight16, and leaves
+  empty cells blank and names an item with no value "(blank)". An Excel export of the grid keeps
+  the colours.
+- A group's toggle is Excel's ⊟/⊞ box in every look; `grand-total-text` names the grand total apart
+  from a group's total, as Excel's "Grand Total" and "North Total".
+
+From JavaScript the same options are `rendererOptions`:
+
+```js
+PivotForge.create("#pivotGrid", {
+  fields,
+  rendererOptions: { layoutMode: "compact", headerLayout: "excel", appearance: "excel" }
+});
+```
 
 ## Run the Demo
 

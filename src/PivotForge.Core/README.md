@@ -15,7 +15,7 @@ PivotForge Core is a dependency-light pivot table engine for .NET 8 and newer ap
 ## Installation
 
 ```bash
-dotnet add package PivotForge.Core --version 0.1.0-preview.1
+dotnet add package PivotForge.Core --version 1.0.0
 ```
 
 ## Create a pivot

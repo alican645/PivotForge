@@ -466,6 +466,7 @@ public sealed class PivotGridBuilder : IHtmlContent
         {
             PivotGridLayoutMode.Compact => "compact",
             PivotGridLayoutMode.Tree => "tree",
+            PivotGridLayoutMode.Outline => "outline",
             _ => "tabular"
         });
 
@@ -474,6 +475,18 @@ public sealed class PivotGridBuilder : IHtmlContent
     /// <returns>This builder.</returns>
     public PivotGridBuilder TotalsPosition(PivotTotalsPosition position) =>
         SetRenderer("totalsPosition", position == PivotTotalsPosition.After ? "after" : "before");
+
+    /// <summary>Sets how the grid is dressed.</summary>
+    /// <param name="appearance">The package's own look (the default) or Excel's.</param>
+    /// <returns>This builder.</returns>
+    public PivotGridBuilder Appearance(PivotGridAppearance appearance) =>
+        SetRenderer("appearance", appearance == PivotGridAppearance.Excel ? "excel" : "default");
+
+    /// <summary>Sets how the head names the fields.</summary>
+    /// <param name="layout">Classic (the default) or Excel's head.</param>
+    /// <returns>This builder.</returns>
+    public PivotGridBuilder HeaderLayout(PivotGridHeaderLayout layout) =>
+        SetRenderer("headerLayout", layout == PivotGridHeaderLayout.Excel ? "excel" : "classic");
 
     /// <summary>Sets which axis several values are drawn along.</summary>
     /// <param name="position">Columns (the default) or rows.</param>
@@ -547,6 +560,14 @@ public sealed class PivotGridBuilder : IHtmlContent
     public PivotGridBuilder RepeatRowLabels(bool repeat) => SetRenderer("repeatRowLabels", repeat);
 
     /// <summary>
+    /// Inserts an empty row after every group of an outer row field and before the grand total,
+    /// Excel's "Insert Blank Line after Each Item". Not drawn under virtual scrolling.
+    /// </summary>
+    /// <param name="insert">True to insert the blank rows.</param>
+    /// <returns>This builder.</returns>
+    public PivotGridBuilder BlankRows(bool insert) => SetRenderer("blankRows", insert);
+
+    /// <summary>
     /// Sets the cell lines: true closes the grid with an outer frame, false takes the lines
     /// between body cells away and keeps the header's. Left unset, the default grid lines stay.
     /// </summary>
@@ -584,7 +605,20 @@ public sealed class PivotGridBuilder : IHtmlContent
         return SetRenderer("emptyText", text);
     }
 
-    /// <summary>Sets the caption used for total rows and columns.</summary>
+    /// <summary>Sets what an item with no value of its own is called, Excel's "(blank)".</summary>
+    /// <param name="text">The label. May be empty to leave the header blank.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">The text is null.</exception>
+    public PivotGridBuilder BlankText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return SetRenderer("blankText", text);
+    }
+
+    /// <summary>Sets the word a group's total is named with ("North Total").</summary>
+    /// <remarks>
+    /// Until <see cref="GrandTotalText"/> is set, the grand total is named with this text too.
+    /// </remarks>
     /// <param name="text">The total caption.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentException">The text is null or blank.</exception>
@@ -592,6 +626,16 @@ public sealed class PivotGridBuilder : IHtmlContent
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         return SetRenderer("totalText", text);
+    }
+
+    /// <summary>Sets the caption of the grand total row and column, Excel's "Grand Total".</summary>
+    /// <param name="text">The grand total caption.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">The text is null or blank.</exception>
+    public PivotGridBuilder GrandTotalText(string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        return SetRenderer("grandTotalText", text);
     }
 
     /// <summary>Drops rows and columns that hold no values at all.</summary>

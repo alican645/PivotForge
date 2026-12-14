@@ -841,11 +841,14 @@ public class PivotTagHelperTests
                 ShowGrandTotal = false,
                 ContextMenu = false,
                 RepeatRowLabels = true,
+                BlankRows = true,
                 ShowBorders = false,
                 MinColumnWidth = 90,
                 MaxColumnWidth = 300,
                 EmptyText = "",
-                TotalText = "Genel"
+                BlankText = "(boş)",
+                TotalText = "Toplam",
+                GrandTotalText = "Genel"
             },
             new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
 
@@ -855,11 +858,14 @@ public class PivotTagHelperTests
         Assert.False(renderer.GetProperty("showGrandTotal").GetBoolean());
         Assert.False(renderer.GetProperty("contextMenu").GetBoolean());
         Assert.True(renderer.GetProperty("repeatRowLabels").GetBoolean());
+        Assert.True(renderer.GetProperty("blankRows").GetBoolean());
         Assert.False(renderer.GetProperty("showBorders").GetBoolean());
         Assert.Equal(90, renderer.GetProperty("minColumnWidth").GetInt32());
         Assert.Equal(300, renderer.GetProperty("maxColumnWidth").GetInt32());
         Assert.Equal("", renderer.GetProperty("emptyText").GetString());
-        Assert.Equal("Genel", renderer.GetProperty("totalText").GetString());
+        Assert.Equal("(boş)", renderer.GetProperty("blankText").GetString());
+        Assert.Equal("Toplam", renderer.GetProperty("totalText").GetString());
+        Assert.Equal("Genel", renderer.GetProperty("grandTotalText").GetString());
     }
 
     [Fact]
@@ -874,6 +880,8 @@ public class PivotTagHelperTests
         Assert.False(renderer.TryGetProperty("columnSubtotals", out _));
         Assert.False(renderer.TryGetProperty("showColumnGrandTotals", out _));
         Assert.False(renderer.TryGetProperty("layoutMode", out _));
+        Assert.False(renderer.TryGetProperty("headerLayout", out _));
+        Assert.False(renderer.TryGetProperty("appearance", out _));
         Assert.False(renderer.TryGetProperty("heatmap", out _));
         Assert.False(renderer.TryGetProperty("totalsPosition", out _));
         Assert.False(renderer.TryGetProperty("showBorders", out _));
@@ -910,6 +918,7 @@ public class PivotTagHelperTests
     [InlineData(PivotGridLayoutMode.Tabular, "tabular")]
     [InlineData(PivotGridLayoutMode.Compact, "compact")]
     [InlineData(PivotGridLayoutMode.Tree, "tree")]
+    [InlineData(PivotGridLayoutMode.Outline, "outline")]
     public async Task WritesLayoutModeWhenTheAttributeIsWritten(
         PivotGridLayoutMode mode, string expected)
     {
@@ -919,6 +928,32 @@ public class PivotTagHelperTests
             new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
 
         Assert.Equal(expected, config.GetProperty("rendererOptions").GetProperty("layoutMode").GetString());
+    }
+
+    [Theory]
+    [InlineData(PivotGridAppearance.Default, "default")]
+    [InlineData(PivotGridAppearance.Excel, "excel")]
+    public async Task WritesAppearanceWhenTheAttributeIsWritten(PivotGridAppearance appearance, string expected)
+    {
+        var config = ConfigOf(await RenderAsync(
+            new PivotGridTagHelper { Id = "pivotGrid", Appearance = appearance },
+            ["appearance"],
+            new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
+
+        Assert.Equal(expected, config.GetProperty("rendererOptions").GetProperty("appearance").GetString());
+    }
+
+    [Theory]
+    [InlineData(PivotGridHeaderLayout.Classic, "classic")]
+    [InlineData(PivotGridHeaderLayout.Excel, "excel")]
+    public async Task WritesHeaderLayoutWhenTheAttributeIsWritten(PivotGridHeaderLayout layout, string expected)
+    {
+        var config = ConfigOf(await RenderAsync(
+            new PivotGridTagHelper { Id = "pivotGrid", HeaderLayout = layout },
+            ["header-layout"],
+            new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
+
+        Assert.Equal(expected, config.GetProperty("rendererOptions").GetProperty("headerLayout").GetString());
     }
 
     [Theory]
@@ -1117,6 +1152,7 @@ public class PivotTagHelperTests
     public void RefusesABlankTotalTextButAcceptsAnEmptyPlaceholder()
     {
         Assert.Throws<ArgumentException>(() => new PivotGridBuilder().TotalText("  "));
+        Assert.Throws<ArgumentException>(() => new PivotGridBuilder().GrandTotalText("  "));
         // An empty placeholder is meaningful: it renders nothing in an empty cell.
         new PivotGridBuilder().EmptyText("");
     }

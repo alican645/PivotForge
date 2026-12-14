@@ -58,11 +58,11 @@ test("a tree is the compact column, with the levels named and the parent rows na
   await expect(rowCorner).toHaveCount(1);
   await expect(rowCorner).toContainText("Bölge / Kategori");
 
-  // "Ege Total" in compact is "Ege" in a tree: the row is the parent node.
+  // Both name the parent row for its group, as Excel's compact form does:
+  // "Ege", not "Ege Total".
   const treeParent = await labelOf(page.locator(scratch(".pivot-table__subtotal-header")).first());
   expect(treeParent.length).toBeGreaterThan(0);
-  expect(compactParent.startsWith(treeParent)).toBe(true);
-  expect(compactParent).not.toBe(treeParent);
+  expect(compactParent).toBe(treeParent);
 
   // A child is indented one level, which is also what draws its guide line.
   const indent = await page.locator(scratch(".pivot-table__row-header.is-compact")).first()

@@ -125,9 +125,9 @@
         version: this.version,
         layout,
         viewSettings: {
-          layoutMode: ["compact", "tree"].includes(state.viewSettings?.layoutMode)
+          layoutMode: ["compact", "outline", "tabular", "tree"].includes(state.viewSettings?.layoutMode)
             ? state.viewSettings.layoutMode
-            : "tabular",
+            : "outline",
           repeatRowLabels: state.viewSettings?.repeatRowLabels === true,
           subtotals: state.viewSettings?.subtotals !== false,
           columnSubtotals: state.viewSettings?.columnSubtotals !== false,

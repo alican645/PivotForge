@@ -66,7 +66,8 @@ for (const path of PAGES) {
       showGrandTotal: true,
       repeatRowLabels: true,
       minColumnWidth: 96,
-      totalText: "Genel Toplam"
+      totalText: "Toplam",
+      grandTotalText: "Genel Toplam"
     });
   });
 }
