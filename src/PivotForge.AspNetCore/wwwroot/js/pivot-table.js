@@ -543,7 +543,12 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       virtualState: null,
       restoreSelectionFocus: true,
       onSelectionChanged: null,
-      layoutMode: "tabular",
+      // How the row fields are laid out, Excel's report forms: "compact", one
+      // indented column; "outline", a column per field with each group on a
+      // row of its own above its children; "tabular", a column per field with
+      // a group's name on its first child's row and its total below it.
+      // "tree" is the compact column drawn as a tree.
+      layoutMode: "outline",
       // Where several values are drawn: "columns", a block of value columns
       // under every column header, or "rows", one row per value under every
       // row header (DevExtreme's dataFieldArea: "row"). One value has no
@@ -1932,11 +1937,21 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
     const columns = this.createColumnContext(columnHeaders, settings, columnSubtotals);
 
     let previousVisibleRowHeader = null;
+    const mergesGroupRows = this.mergesGroupRows(settings);
+    let pendingOpens = [];
 
-    rowPlan.forEach(rowInfo => {
-      if (this.isRowHidden(rowInfo.rowHeader, rowInfo.type)) {
+    rowPlan.forEach(plannedRow => {
+      if (this.isRowHidden(plannedRow.rowHeader, plannedRow.type)) {
         return;
       }
+
+      if (mergesGroupRows && this.isOpeningRow(plannedRow)) {
+        pendingOpens.push({ level: plannedRow.level, key: plannedRow.key });
+        return;
+      }
+
+      const rowInfo = pendingOpens.length > 0 ? { ...plannedRow, opens: pendingOpens } : plannedRow;
+      pendingOpens = [];
 
       const buildRow = rowValues => this.createPivotBodyRow(
         rowInfo,
@@ -2292,7 +2307,14 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         rowLevel < rowInfo.rowHeader.length &&
         previousRowHeader[rowLevel] === rowInfo.rowHeader[rowLevel];
 
-      if (rowInfo.type === "subtotal" && rowLevel === rowInfo.level) {
+      const opens = rowInfo.opens?.find(entry => entry.level === rowLevel);
+      if (opens) {
+        // Excel's tabular form: the group's name and toggle on its first row.
+        const label = this.displayValue(value, settings);
+        header.classList.add("is-group-start");
+        header.appendChild(this.createSubtotalToggle(opens.key, label));
+        header.appendChild(document.createTextNode(label));
+      } else if (rowInfo.type === "subtotal" && rowLevel === rowInfo.level) {
         // Excel's shape: a total above its rows is the group's own row and
         // carries the group's name alone; only a total closing the group is
         // named as one ("North Total").
@@ -2437,7 +2459,7 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // collapsed group is its total row alone, toggle and all, wherever the
       // totals otherwise go.
       const totalAfter = type === "subtotal" &&
-        settings.totalsPosition === "after" &&
+        this.totalsAfter(settings) &&
         !this.collapsedRows?.has(row.key);
 
       // Both rows keep the group's key: the header so its toggle collapses
@@ -2450,6 +2472,25 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
         plan.push({ ...row, trailing: true });
       }
     }
+  }
+
+  // Whether a group's total closes it. Excel's tabular form has nowhere else
+  // to put it -- the group's first row is its first child's -- so there it is
+  // always below, whatever totalsPosition says.
+  totalsAfter(settings) {
+    return settings?.totalsPosition === "after" || settings?.layoutMode === "tabular";
+  }
+
+  // Excel's tabular form: a group has no header row of its own. Its name, and
+  // the toggle that folds it, go on the row of its first child, so the row
+  // that would have opened it is left out and handed on as an "opens" entry.
+  // A folded group is still its own row: it has no child to sit on.
+  mergesGroupRows(settings) {
+    return settings?.layoutMode === "tabular";
+  }
+
+  isOpeningRow(rowInfo) {
+    return rowInfo.type === "group" && !this.collapsedRows?.has(rowInfo.key);
   }
 
   groupItemsByLevel(items, level) {

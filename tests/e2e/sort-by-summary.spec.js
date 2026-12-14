@@ -48,15 +48,18 @@ test("a row value sort keeps each region's categories together, both ordered by 
   expect(subtotals.length).toBeGreaterThan(1);
   expect(ascending(subtotals)).toBe(true);
 
-  // Under every region header its categories run by their own totals, and no
-  // region shows up twice.
+  // Within every region its categories run by their own totals, and no region
+  // shows up twice. The page draws Excel's tabular form, so a region's total
+  // row closes its categories.
   const groups = await page.evaluate(() => {
     const result = [];
+    let totals = [];
     for (const row of document.querySelectorAll(".pivot-table tbody tr")) {
       if (row.classList.contains("pivot-table__subtotal-row")) {
-        result.push({ region: row.querySelector("th").textContent, totals: [] });
+        result.push({ region: row.querySelector("th").textContent, totals });
+        totals = [];
       } else if (row.classList.contains("pivot-table__detail-row")) {
-        result.at(-1).totals.push(row.querySelector(".pivot-table__row-total").textContent);
+        totals.push(row.querySelector(".pivot-table__row-total").textContent);
       }
     }
     return result;
@@ -102,7 +105,7 @@ test("the cell menu orders the columns by one region's subtotal row", async ({ p
   const requests = trackRequests(page);
   const firstSubtotal = page.locator(".pivot-table__subtotal-row").first();
   const region = (await firstSubtotal.locator("th").first().textContent())
-    .replace("▾", "").replace("Genel Toplam", "").trim();
+    .replace("▾", "").replace(/\s*Toplam\s*$/, "").trim();
 
   await firstSubtotal.locator(".pivot-table__subtotal-value").first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Sütunları bu satıra göre sırala" }).click();

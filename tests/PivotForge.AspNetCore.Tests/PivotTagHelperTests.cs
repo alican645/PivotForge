@@ -912,6 +912,7 @@ public class PivotTagHelperTests
     [InlineData(PivotGridLayoutMode.Tabular, "tabular")]
     [InlineData(PivotGridLayoutMode.Compact, "compact")]
     [InlineData(PivotGridLayoutMode.Tree, "tree")]
+    [InlineData(PivotGridLayoutMode.Outline, "outline")]
     public async Task WritesLayoutModeWhenTheAttributeIsWritten(
         PivotGridLayoutMode mode, string expected)
     {

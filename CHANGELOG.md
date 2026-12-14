@@ -14,12 +14,23 @@ change will require a new major version.
 
 ## [Unreleased]
 
+### Breaking
+
+- `PivotForge.AspNetCore`: `layoutMode: "tabular"` (`PivotGridLayoutMode.Tabular`) is now Excel's
+  tabular form: a group has no row of its own, its name and toggle sit on its first child's row,
+  and its total closes it ("North Total"), whatever `totalsPosition` says. What `"tabular"` drew
+  before is Excel's outline form, now `layoutMode: "outline"` (`PivotGridLayoutMode.Outline`), and
+  it is the renderer's default, so a grid that never named a layout draws as it did. A stored
+  view with a layout it does not know falls back to outline.
+
 ### Added
 
 - `PivotForge.AspNetCore`: `grandTotalText` (`grand-total-text`, `GrandTotalText(string)`) names the
   grand total row and column apart from a group's total, as Excel's "Grand Total" and "North Total"
   are. Left unset it is "Grand Total" while `totalText` is the default, and `totalText` once a page
   names its totals, so a page written before keeps its one word. The Turkish pack says "Genel Toplam".
+- `PivotForge.AspNetCore`: `layoutMode: "outline"` / `PivotGridLayoutMode.Outline`, Excel's outline
+  form: a column per row field, each group on a row of its own above its children.
 
 ### Changed
 

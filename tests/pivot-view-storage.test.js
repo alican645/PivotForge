@@ -128,7 +128,7 @@ test("renaming a view cannot create a duplicate name", () => {
   assert.deepEqual(store.listViews().map(view => view.name), ["Birinci", "İkinci"]);
 });
 
-test("a stored view keeps a tree layout and falls back to tabular for one it does not know", () => {
+test("a stored view keeps each of Excel's report forms and falls back to outline for one it does not know", () => {
   const store = createStore();
   const layoutOf = layoutMode => store.normalizeState({
     ...createState(),
@@ -137,7 +137,9 @@ test("a stored view keeps a tree layout and falls back to tabular for one it doe
 
   assert.equal(layoutOf("tree"), "tree");
   assert.equal(layoutOf("compact"), "compact");
-  assert.equal(layoutOf("outline"), "tabular");
+  assert.equal(layoutOf("outline"), "outline");
+  assert.equal(layoutOf("tabular"), "tabular");
+  assert.equal(layoutOf("standard"), "outline");
 });
 
 test("a stored format keeps its zero text, negative style and compact switch", () => {

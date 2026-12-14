@@ -23,7 +23,7 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 ## Liste (öncelik sırası)
 
 - [x] 1. `grandTotalText` ayrı metin; üstteki grup satırı yalnız öğe adını gösterir.
-- [ ] 2. Gerçek Tablo formu (`layoutMode: "tabular"`), mevcut davranış `"outline"` adıyla.
+- [x] 2. Gerçek Tablo formu (`layoutMode: "tabular"`), mevcut davranış `"outline"` adıyla.
 - [ ] 3. ⊟/⊞ kutu toggle.
 - [ ] 4. Sol üst köşe: değer başlığı + "Sütun Etiketleri" satırı (kompakt/anahat/tablo).
 - [ ] 5. PivotStyleLight16 varsayılan renkleri, sütun başlıkları sola yaslı.

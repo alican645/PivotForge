@@ -466,6 +466,7 @@ public sealed class PivotGridBuilder : IHtmlContent
         {
             PivotGridLayoutMode.Compact => "compact",
             PivotGridLayoutMode.Tree => "tree",
+            PivotGridLayoutMode.Outline => "outline",
             _ => "tabular"
         });
 
