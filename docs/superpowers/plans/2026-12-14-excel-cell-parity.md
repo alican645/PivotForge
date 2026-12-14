@@ -42,3 +42,10 @@ Görsel karşılaştırma: Excel 365, varsayılan stil PivotStyleLight16.
 - [x] 15. PivotStyleLight16 alt başlık düzeyleri: yalnız 1. düzey ara toplamda mavi çizgi.
 - [x] 16. Rapor filtreleri tablonun üstünde: "Alan | (Tümü) ▼".
 - [x] 17. Grup etiketine çift tıklama grubu açar/kapatır.
+
+## Zorlama testi (varsayılanlar tabular + excel başlığı + excel görünümü + boş satırlar)
+
+403 e2e testinden 23'ü kırıldı; hepsi eski yapıya dair beklentiler, çalışma zamanı hatası yok.
+Bilinen sınır: sanal sütunlar + Excel başlığı + çok değer — uzun toplam başlıkları sütunları
+eşitsiz genişletir, pencere ortalama genişlikle tahmin ettiğinden tek kaydırma olayı sona
+ulaşmayabilir; sonraki kaydırma olayları düzeltir.
