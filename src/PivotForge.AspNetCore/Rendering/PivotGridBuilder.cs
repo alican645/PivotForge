@@ -476,6 +476,12 @@ public sealed class PivotGridBuilder : IHtmlContent
     public PivotGridBuilder TotalsPosition(PivotTotalsPosition position) =>
         SetRenderer("totalsPosition", position == PivotTotalsPosition.After ? "after" : "before");
 
+    /// <summary>Sets how the grid is dressed.</summary>
+    /// <param name="appearance">The package's own look (the default) or Excel's.</param>
+    /// <returns>This builder.</returns>
+    public PivotGridBuilder Appearance(PivotGridAppearance appearance) =>
+        SetRenderer("appearance", appearance == PivotGridAppearance.Excel ? "excel" : "default");
+
     /// <summary>Sets how the head names the fields.</summary>
     /// <param name="layout">Classic (the default) or Excel's head.</param>
     /// <returns>This builder.</returns>

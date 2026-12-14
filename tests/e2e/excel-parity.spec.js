@@ -215,3 +215,30 @@ test("a column field button in Excel's head sorts and filters its field", async 
   await expect(yearButton.locator(".pivot-table__filter-button")).toHaveCount(1);
   expect(page.errors).toEqual([]);
 });
+
+test("appearance excel dresses the grid in Excel's default style", async ({ page }) => {
+  await build(page, { rendererOptions: { layoutMode: "tabular", headerLayout: "excel", appearance: "excel" } });
+  await expect(page.locator(scratch(".pivot-table__table"))).toHaveClass(/is-excel-style/);
+
+  const style = await page.evaluate(() => {
+    const read = selector => {
+      const cell = document.querySelector(`#scratchPivot ${selector}`);
+      const computed = getComputedStyle(cell);
+      return { bg: computed.backgroundColor, weight: computed.fontWeight, align: computed.textAlign, shadow: computed.boxShadow };
+    };
+    return {
+      columnHeader: read(".pivot-table__column-header"),
+      grandTotalLabel: read(".pivot-table__row-total-label"),
+      rowTotal: read(".pivot-table__detail-row .pivot-table__row-total"),
+      subtotal: read(".pivot-table__subtotal-row td")
+    };
+  });
+
+  expect(style.columnHeader.bg).toBe("rgb(221, 235, 247)");
+  expect(style.columnHeader.align).toBe("start");
+  expect(style.grandTotalLabel.bg).toBe("rgb(221, 235, 247)");
+  expect(Number(style.grandTotalLabel.weight)).toBe(700);
+  expect(Number(style.rowTotal.weight)).toBe(400);
+  expect(style.subtotal.shadow).toContain("rgb(155, 194, 230)");
+  expect(page.errors).toEqual([]);
+});

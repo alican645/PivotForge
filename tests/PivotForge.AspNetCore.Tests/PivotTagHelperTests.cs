@@ -877,6 +877,7 @@ public class PivotTagHelperTests
         Assert.False(renderer.TryGetProperty("showColumnGrandTotals", out _));
         Assert.False(renderer.TryGetProperty("layoutMode", out _));
         Assert.False(renderer.TryGetProperty("headerLayout", out _));
+        Assert.False(renderer.TryGetProperty("appearance", out _));
         Assert.False(renderer.TryGetProperty("heatmap", out _));
         Assert.False(renderer.TryGetProperty("totalsPosition", out _));
         Assert.False(renderer.TryGetProperty("showBorders", out _));
@@ -923,6 +924,19 @@ public class PivotTagHelperTests
             new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
 
         Assert.Equal(expected, config.GetProperty("rendererOptions").GetProperty("layoutMode").GetString());
+    }
+
+    [Theory]
+    [InlineData(PivotGridAppearance.Default, "default")]
+    [InlineData(PivotGridAppearance.Excel, "excel")]
+    public async Task WritesAppearanceWhenTheAttributeIsWritten(PivotGridAppearance appearance, string expected)
+    {
+        var config = ConfigOf(await RenderAsync(
+            new PivotGridTagHelper { Id = "pivotGrid", Appearance = appearance },
+            ["appearance"],
+            new FieldSpec("Amount", PivotArea.Data, "Tutar", PivotAggregation.Sum)));
+
+        Assert.Equal(expected, config.GetProperty("rendererOptions").GetProperty("appearance").GetString());
     }
 
     [Theory]

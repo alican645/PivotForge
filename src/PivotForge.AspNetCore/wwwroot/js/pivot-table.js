@@ -555,6 +555,11 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       // row fields named on the last head row. "classic" names the column
       // fields down the corner instead.
       headerLayout: "classic",
+      // "excel" dresses the grid in Excel's default PivotTable style
+      // (PivotStyleLight16): a light blue head and grand total row, a blue
+      // rule over every group total, labels aligned to the start like a
+      // spreadsheet's text. Null keeps the package's own look.
+      appearance: null,
       // Where several values are drawn: "columns", a block of value columns
       // under every column header, or "rows", one row per value under every
       // row header (DevExtreme's dataFieldArea: "row"). One value has no
@@ -645,6 +650,9 @@ PivotForge.PivotTableRenderer = class PivotTableRenderer {
       : `pivot-table__table is-${settings.layoutMode}`;
     if (settings.showBorders === true || settings.showBorders === false) {
       table.classList.add(settings.showBorders ? "is-bordered" : "is-borderless");
+    }
+    if (settings.appearance === "excel") {
+      table.classList.add("is-excel-style");
     }
     // The renderer already ships the whole grid keyboard contract — arrow keys,
     // Enter, Ctrl+C, a roving tabindex and cell selection. Declaring the role is

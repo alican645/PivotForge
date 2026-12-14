@@ -37,6 +37,12 @@ change will require a new major version.
   lone one "Column Labels" / "Sütun Etiketleri"), and the row fields named on the last head row
   beside the innermost column values instead of on a blank row of their own. The default,
   `"classic"`, keeps the column fields down the corner.
+- `PivotForge.AspNetCore`: `appearance: "excel"` (`appearance="Excel"`,
+  `Appearance(PivotGridAppearance)`) dresses the grid in Excel's default PivotTable style,
+  PivotStyleLight16: a light blue head and grand total row closed by a blue rule, a blue rule over
+  every group total, the grand total column in regular weight, labels aligned to the start, and a
+  sort arrow only once a field is sorted. Its colours are `--pt-xl-head-bg`, `--pt-xl-rule`,
+  `--pt-xl-text` and `--pt-xl-grid`.
 
 ### Changed
 

@@ -4104,3 +4104,80 @@ select {
 }
 
 
+
+/* appearance: "excel" -- Excel's default PivotTable style, PivotStyleLight16,
+   on a sheet's gridlines. The colours are variables, so a page can retint it
+   without restating the rules. */
+.pivot-table__table.is-excel-style {
+  --pt-xl-head-bg: #ddebf7;
+  --pt-xl-rule: #9bc2e6;
+  --pt-xl-text: #000000;
+  --pt-xl-grid: #d4d4d4;
+  --pt-header-bg: var(--pt-xl-head-bg);
+  --pt-header-text: var(--pt-xl-text);
+  --pt-total-bg: var(--pt-xl-head-bg);
+  --pt-border: var(--pt-xl-grid);
+  --pt-text: var(--pt-xl-text);
+  font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", system-ui, sans-serif;
+  color: var(--pt-xl-text);
+}
+
+.pivot-table__table.is-excel-style thead th {
+  font-weight: 700;
+  color: var(--pt-xl-text) !important;
+}
+
+/* The head closes with Excel's blue rule. */
+.pivot-table__table.is-excel-style thead tr:last-child th {
+  box-shadow: inset 0 -1px 0 var(--pt-xl-rule);
+}
+
+/* A spreadsheet aligns text to the start: column items, captions and the
+   grand total's name, as Excel draws them; numbers stay at the end. */
+.pivot-table__table.is-excel-style .pivot-table__column-header,
+.pivot-table__table.is-excel-style .pivot-table__measure-header,
+.pivot-table__table.is-excel-style .pivot-table__value-header,
+.pivot-table__table.is-excel-style .pivot-table__column-subtotal-header {
+  text-align: start !important;
+}
+
+.pivot-table__table.is-excel-style thead .pivot-table__sort-button {
+  justify-content: flex-start;
+}
+
+/* A group's total row: bold under a blue rule. */
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row th,
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row td {
+  box-shadow: inset 0 1px 0 var(--pt-xl-rule);
+}
+
+/* The grand total column reads like any other value column; only its head
+   and the grand total row are marked. */
+.pivot-table__table.is-excel-style .pivot-table__row-total {
+  background: var(--pt-panel) !important;
+  font-weight: 400;
+}
+
+.pivot-table__table.is-excel-style .pivot-table__subtotal-row .pivot-table__row-total {
+  font-weight: 700;
+}
+
+.pivot-table__table.is-excel-style .pivot-table__column-total,
+.pivot-table__table.is-excel-style .pivot-table__grand-total,
+.pivot-table__table.is-excel-style .pivot-table__row-total-label {
+  background: var(--pt-xl-head-bg) !important;
+  box-shadow: inset 0 1px 0 var(--pt-xl-rule);
+  font-weight: 700;
+  color: var(--pt-xl-text) !important;
+}
+
+/* Excel marks a field's button only once it is sorted; the idle arrow shows
+   while the pointer or focus is on it, so the header stays discoverable. */
+.pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active) .pivot-table__sort-indicator {
+  visibility: hidden;
+}
+
+.pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active):hover .pivot-table__sort-indicator,
+.pivot-table__table.is-excel-style .pivot-table__sort-button:not(.is-active):focus-visible .pivot-table__sort-indicator {
+  visibility: visible;
+}
